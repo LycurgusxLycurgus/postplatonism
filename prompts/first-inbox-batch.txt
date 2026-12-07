@@ -2,18 +2,18 @@ Read prompts/inbox.md and prompts/inbox-operations.md in the inbox checkout, the
 
 Repository: https://github.com/LycurgusxLycurgus/postplatonism
 Shared branch: main
-Inbox checkout: C:\Users\Baham\Documents\ironmole\postplatonism-inbox-thread
-External inbox: C:\Users\Baham\Documents\ironmole\postplatonism-inbox\incoming
-Retained originals: C:\Users\Baham\Documents\ironmole\postplatonism-inbox\originals
+Inbox checkout: C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread
+External inbox: C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox\incoming
+Retained originals: C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox\originals
 
 The v1 seed already imports synoptic_eureification_p1.5.txt as evidence for Logic / eu-reification (receipt records/1c21d38472261bb531dafd8da78b2f7a9471c59b54a92bfbc14107b1cb9cf958.json). I have placed my new free-form note or notes in incoming. Process only the files that are present when you begin; leave anything arriving later for the next run.
 
 Use the mechanical workflow:
 1. Start the batch with
-   python C:\Users\Baham\Documents\ironmole\postplatonism-inbox-thread\inbox.py begin --repo C:\Users\Baham\Documents\ironmole\postplatonism-inbox-thread --inbox C:\Users\Baham\Documents\ironmole\postplatonism-inbox --branch main
+   python C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread\inbox.py begin --repo C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread --inbox C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox --branch main
 2. Read the snapshotted source(s) and write the organized Markdown and records/<hash>.json receipts. Use inclusive one-based line ranges and one primary disposition per passage. Quote exactly, with the marker immediately followed by the source blockquote.
 3. Check and publish with
-   python C:\Users\Baham\Documents\ironmole\postplatonism-inbox-thread\inbox.py publish --repo C:\Users\Baham\Documents\ironmole\postplatonism-inbox-thread --inbox C:\Users\Baham\Documents\ironmole\postplatonism-inbox --batch <batch-id> --message "notes: first Logic batch"
+   python C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread\inbox.py publish --repo C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread --inbox C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox --batch <batch-id> --message "notes: first Logic batch"
 
 Editorial requirements for this batch:
 - Treat the new writing as the source for synoptic-reification and for any further eu-reification material. Do not treat the word "synoptic" in the older eu-reification filename as evidence of a second finished theory.

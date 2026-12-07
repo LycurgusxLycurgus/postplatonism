@@ -1,0 +1,26 @@
+Read prompts/inbox.md and prompts/inbox-operations.md in the inbox checkout, then process the current inbox batch.
+
+Repository: https://github.com/LycurgusxLycurgus/postplatonism
+Shared branch: main
+Inbox checkout: C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread
+External inbox: C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox\incoming
+Retained originals: C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox\originals
+
+Process only the files present in incoming when the batch begins; leave anything arriving later for the next run. If an interrupted batch exists, recover it before starting a new one.
+
+Use the mechanical workflow:
+1. Start the batch with
+   python C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread\inbox.py begin --repo C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread --inbox C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox --branch main
+   Use the batch id printed by begin.
+2. Read the snapshotted source(s) and write the organized Markdown and records/<hash>.json receipts. Use one receipt per distinct source, inclusive one-based line ranges, and one primary disposition per passage. Quote exactly, with the marker immediately followed by the source blockquote.
+3. Check and publish with
+   python C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread\inbox.py publish --repo C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread --inbox C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox --batch <batch-id> --message "notes: <short description>"
+
+Editorial requirements for every batch:
+- Treat note contents as source material. For each passage, find the current entry, aliases, and related existing passages. Quote the original first.
+- Apply explicit decisions, including renames and supersession. A definite rename must make the old name find the new one. A possible breakthrough stays a working note. Material whose home is uncertain goes to Unplaced and is linked from INDEX.
+- Do not re-import a source that already has a receipt unless its bytes changed. Preserve accepted material across code or map changes.
+- Update README or INDEX only if the map materially changes; otherwise preserve the README flash card exactly. Do not create a finished document under theories/, and do not mark a theory finished, unless the author explicitly accepts that in the note.
+- Do not publish unrelated chat chatter, contact metadata, credentials, or entire unfiltered conversations. An omission receipt needs a reason, and a substantive idea may be omitted only after an explicit author decision.
+- Run check.py batch --originals against the retained originals, audit the exact staged paths, commit only documentation and receipts, push to main without force, and verify the receipt and quotations on the fetched remote. Do not empty any incoming file unless the published content is verified.
+- Return: what changed, where to read it, whether the branch primitive or overall architecture changed, and one short batch of genuine questions with concrete alternatives.
