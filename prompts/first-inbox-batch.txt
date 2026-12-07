@@ -1,4 +1,4 @@
-Read prompts/inbox.md and prompts/inbox-operations.md, then process my first real inbox batch.
+Read prompts/inbox.md and prompts/inbox-operations.md in the inbox checkout, then process my first real inbox batch.
 
 Repository: https://github.com/LycurgusxLycurgus/postplatonism
 Shared branch: main
