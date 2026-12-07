@@ -1,0 +1,5 @@
+* text=auto eol=lf
+notes/**/*.md -whitespace
+archive/**/*.md -whitespace
+theories/**/*.md -whitespace
+records/*.json text eol=lf

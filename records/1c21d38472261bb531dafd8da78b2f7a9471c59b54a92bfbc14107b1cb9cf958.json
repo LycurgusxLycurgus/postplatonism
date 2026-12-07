@@ -1,0 +1,23 @@
+{
+  "source": "1c21d38472261bb531dafd8da78b2f7a9471c59b54a92bfbc14107b1cb9cf958",
+  "passages": [
+    {
+      "start": 3,
+      "end": 17,
+      "state": "working",
+      "target": "notes/eu-reification.md"
+    },
+    {
+      "start": 18,
+      "end": 26,
+      "state": "working",
+      "target": "notes/eu-reification.md"
+    },
+    {
+      "start": 28,
+      "end": 34,
+      "state": "working",
+      "target": "notes/logic-primitives.md"
+    }
+  ]
+}
