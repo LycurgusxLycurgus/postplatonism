@@ -32,7 +32,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -320,7 +319,6 @@ def snapshot_inputs(inbox: Path, repo: Path, branch: str):
     sources = []
     issues = []
     unsupported = []
-    seen = set()
     for candidate in sorted(incoming.iterdir(), key=lambda p: p.name):
         if candidate.is_dir() or candidate.name.startswith("."):
             continue
@@ -367,7 +365,6 @@ def snapshot_inputs(inbox: Path, repo: Path, branch: str):
             "finalized": False,
         }
         sources.append(entry)
-        seen.add(key)
 
     if not sources:
         try:
@@ -424,7 +421,7 @@ def run_checker(repo: Path, originals: Path, base: str, expected=None, fetch=Fal
 
 def stage_exact(repo: Path, paths):
     for path in paths:
-        result = git(repo, "add", "--", path, check=False)
+        result = git(repo, "add", "-A", "--", path, check=False)
         if result.returncode != 0:
             raise InboxError(f"Could not stage {path}: {(result.stderr or result.stdout).strip()}")
 
@@ -439,26 +436,15 @@ def local_receipt(repo: Path, key: str):
     return path if path.is_file() else None
 
 
-def receipt_targets(receipt_path: Path):
-    receipt = read_json(receipt_path)
-    need(receipt.get("source") == receipt_path.stem, f"Receipt hash mismatch: {receipt_path.name}")
-    targets = set()
-    for passage in receipt.get("passages", []):
-        if passage.get("state") != "omit":
-            target = passage.get("target")
-            if isinstance(target, str):
-                targets.add(target)
-    return targets
-
-
-def verify_remote_receipt(repo: Path, remote_ref: str, key: str, originals: Path):
+def verify_remote_receipt(repo: Path, remote_ref: str, key: str, originals: Path,
+                           compare_local=False):
     """Verify a receipt and its quotations as they exist on the fetched remote."""
     remote_receipt = repo / "records" / f"{key}.json"
     try:
         data = git_bytes(repo, "show", f"{remote_ref}:records/{key}.json")
     except InboxError:
         raise InboxError(f"Remote does not contain records/{key}.json")
-    if remote_receipt.is_file():
+    if compare_local and remote_receipt.is_file():
         need(remote_receipt.read_bytes() == data,
              f"Remote receipt differs from local: records/{key}.json")
     receipt = json.loads(data.decode("utf-8"))
@@ -473,6 +459,11 @@ def verify_remote_receipt(repo: Path, remote_ref: str, key: str, originals: Path
                 continue
             target = passage.get("target")
             need(isinstance(target, str), "Remote receipt passage has no target")
+            pure = PurePosixPath(target)
+            need((len(pure.parts) >= 2 and pure.parts[0] in DOC_DIRS
+                  and pure.suffix == ".md" and not pure.is_absolute()
+                  and ".." not in pure.parts and "\\" not in target and ":" not in target),
+                 f"Unsafe remote receipt target: {target}")
             target_path = root / target
             target_path.parent.mkdir(parents=True, exist_ok=True)
             try:
@@ -531,7 +522,28 @@ def publish(repo: Path, inbox: Path, batch: str, message: str | None):
 
     base = journal["base"]
     need(ref_exists(repo, base), f"Journal base revision is missing: {base}")
-    head = current_commit(repo)
+
+    # Every snapshotted source must have a receipt before we publish anything.
+    # A receipt already present on the shared revision is verified against the
+    # retained bytes and does not need to be created again.
+    changes = set(changed_paths(repo, base))
+    keys = sorted({source["hash"] for source in journal["sources"]})
+    receipt_ref = remote_ref if ref_exists(repo, remote_ref) else base
+    for key in keys:
+        relative = f"records/{key}.json"
+        local_receipt_path = repo / relative
+        if local_receipt_path.is_file():
+            if relative not in changes:
+                on_shared = git(repo, "cat-file", "-e",
+                                f"{receipt_ref}:{relative}", check=False).returncode == 0
+                need(on_shared,
+                     f"Receipt {relative} exists locally but is not on the shared revision "
+                     "and is not part of this batch")
+        else:
+            on_shared = git(repo, "cat-file", "-e",
+                            f"{receipt_ref}:{relative}", check=False).returncode == 0
+            need(on_shared, f"Missing receipt {relative} for snapshotted source {key}")
+            verify_remote_receipt(repo, receipt_ref, key, originals)
 
     # If a commit was already made, keep it; otherwise commit our edits.
     if journal.get("commit"):
@@ -540,18 +552,25 @@ def publish(repo: Path, inbox: Path, batch: str, message: str | None):
              f"Journal commit is missing: {commit}")
         need(git(repo, "merge-base", "--is-ancestor", commit, "HEAD", check=False).returncode == 0,
              "Journal commit is not on the current branch")
+        need(current_commit(repo) == commit,
+             "Unexpected commits after the journal commit; resolve the batch manually")
     else:
-        expected = changed_paths(repo, base)
+        expected = sorted(changes)
         bad = [path for path in expected if not allowed_intake_path(path)]
         if bad:
             raise InboxError("Refusing intake changes outside the whitelist: " + ", ".join(bad))
         if expected:
+            print("Staging exact intake paths: " + ", ".join(expected))
             stage_exact(repo, expected)
         staged = staged_paths(repo)
         bad_staged = [path for path in staged if not allowed_intake_path(path)]
         if bad_staged:
             raise InboxError("Refusing staged paths outside the intake whitelist: "
                              + ", ".join(bad_staged))
+        remaining = changes - set(staged)
+        if remaining:
+            raise InboxError("Unstaged intake changes remain; stage or remove them: "
+                             + ", ".join(sorted(remaining)))
         if staged:
             run_checker(repo, originals, base, staged, fetch=False)
             commit_message = message.strip() if message and message.strip() else "process inbox batch"

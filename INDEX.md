@@ -17,6 +17,13 @@ This is the v1 seed map. It records the supplied branches and pilot entries trut
 
 ## Logic (logo-isagoge)
 
+### Primitive vocabulary
+
+Working note. The imported source defines a primitive as a conceptual basis: the conceptual vocabulary different theories use to create concepts and explanations.
+
+- Status: working note; not a finished theory document.
+- Organized note: [notes/logic-primitives.md](notes/logic-primitives.md)
+
 ### eu-reification
 
 Working theory. Eu-reification names the simplification (synopsizing) of primitives, concepts, and explanations into caloric-low-cost, easy, frictionless stories so that an idea or meme can be assimilated faster. The author's existing note connects a storybrand one-liner — problem -> solution -> result/transformation — to communicating an idea.
@@ -63,6 +70,8 @@ Metamorphosis is the part of Epsilon concerned with pragmatic game systems.
 #### Game systems and outputs
 
 Game references are routed here, to game systems and outputs under Metamorphosis. Their exact relationships to one another and to the rest of Epsilon remain uncertain.
+
+- Status: references only; not yet documented from sources.
 
 - Archeology games [?]
 - Agora games [?]

@@ -23,7 +23,6 @@ import argparse
 import hashlib
 import json
 import os
-import posixpath
 import re
 import subprocess
 import sys
@@ -196,6 +195,7 @@ def structural_record(root, record_path, marker_owner):
         covered.update(positions)
 
         state = passage["state"]
+        require(isinstance(state, str), f"{where}: state must be a string")
         if state == "omit":
             require("reason" in passage and str(passage["reason"]).strip(),
                     f"{where}: missing omission reason")
@@ -291,6 +291,20 @@ def check_links(root):
     return checked
 
 
+def scan_doc_markers(root, marker_owner):
+    """A marker may only appear in its receipt's target."""
+    for doc in collect_doc_files(root):
+        rows = doc.read_text(encoding="utf-8").splitlines()
+        for row in rows:
+            if not MARKER.fullmatch(row):
+                continue
+            marker = row
+            require(marker in marker_owner,
+                    f"Marker without receipt: {doc.relative_to(root)}: {marker}")
+            require(doc.relative_to(root).as_posix() == marker_owner[marker],
+                    f"Marker in wrong document: {doc.relative_to(root)}: {marker}")
+
+
 def repo_mode(root):
     require((root / "README.md").is_file(), "Missing README.md")
     require((root / "INDEX.md").is_file(), "Missing INDEX.md")
@@ -302,20 +316,7 @@ def repo_mode(root):
         key = structural_record(root, record_path, marker_owner)
         require(key not in keys, f"Duplicate receipt for source {key}")
         keys.add(key)
-
-    # A marker may only appear in its receipt's target.  This also catches a
-    # source passage pasted into a second narrative document.
-    for doc in collect_doc_files(root):
-        rows = doc.read_text(encoding="utf-8").splitlines()
-        for row in rows:
-            match = MARKER.fullmatch(row)
-            if not match:
-                continue
-            marker = row
-            require(marker in marker_owner,
-                    f"Marker without receipt: {doc.relative_to(root)}: {marker}")
-            require(doc.relative_to(root).as_posix() == marker_owner[marker],
-                    f"Marker in wrong document: {doc.relative_to(root)}: {marker}")
+    scan_doc_markers(root, marker_owner)
 
     links = check_links(root)
     print(f"repo: OK ({len(records)} receipt(s), {len(marker_owner)} source marker(s), "
@@ -468,6 +469,7 @@ def batch_mode(root, originals, explicit_base, do_fetch, expected):
     marker_owner = {}
     for record_path in records:
         structural_record(root, record_path, marker_owner)
+    scan_doc_markers(root, marker_owner)
 
     base = current_base(root, explicit_base, do_fetch)
     changes = changed_paths(root, base)

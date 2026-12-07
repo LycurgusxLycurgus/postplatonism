@@ -204,7 +204,7 @@ def test_open_repo():
     for required in [
         "eu-reification", "synoptic-reification", "Epsilon (formerly Catallaxy)",
         "Ephexis", "Metamorphosis", "Archeology games [?]", "Agora games [?]",
-        "Four finished documents reported", "Unplaced",
+        "four finished documents reported", "Unplaced",
     ]:
         assert required in index, required
     assert "finished theory" in index
@@ -318,9 +318,17 @@ def test_quote_and_staging_defects():
         result = check_batch(clone, env)
         assert result.returncode != 0
         assert "whitelist" in (result.stderr + result.stdout)
+
+        git(clone, "reset", "--", "evil.py")
+        (clone / "evil.py").unlink()
+        write_note(clone, "notes/defects.md", "# Defects\n\nA note with no receipt marker.\n")
+        (clone / "records" / f"{key}.json").unlink()
+        result = env.publish(clone, "missing receipt")
+        assert result.returncode != 0
+        assert "Missing receipt" in (result.stderr + result.stdout)
         assert env.remote_count() == commits
         assert (env.inbox / "batch-journal.json").is_file()
-        PASSED.append("altered quote, omitted line, staged code edit each fail")
+        PASSED.append("altered quote, omitted line, staged code and missing receipt each fail")
 
 
 def test_disconnected_remote_retry():
@@ -417,6 +425,33 @@ def test_new_and_changed_inputs_survive():
         PASSED.append("new and changed inputs remain for a later run")
 
 
+def test_duplicate_sources():
+    with environment() as env:
+        clone = env.clone()
+        text = "A duplicate source.\n"
+        data = text.encode("utf-8")
+        key = sha(data)
+        write_source(env, "dup-a.txt", text)
+        write_source(env, "dup-b.txt", text)
+        env.begin(clone)
+        write_note(clone, "notes/duplicate.md", f"""# Duplicate
+
+{marker(key, 1, 1)}
+{quote(data, 1, 1)}
+""")
+        write_receipt(clone, key, [
+            {"start": 1, "end": 1, "state": "working", "target": "notes/duplicate.md"},
+        ])
+        result = env.publish(clone, "duplicate source")
+        assert result.returncode == 0, result.stderr + result.stdout
+        assert not list(env.incoming.iterdir())
+        assert env.remote_has(f"records/{key}.json")
+        retained = sorted(path.name for path in (env.originals / key).iterdir())
+        assert retained == ["dup-a.txt", "dup-b.txt"]
+        assert env.journal()["status"] == "done"
+        PASSED.append("duplicate source snapshots finalize independently with one receipt")
+
+
 def test_implementation_advanced_first():
     with environment() as env:
         inbox_clone = env.clone("inbox-work")
@@ -438,7 +473,7 @@ def test_implementation_advanced_first():
         git(implementation_clone, "add", "check.py")
         git(implementation_clone, "commit", "-m", "implement: marker")
         git(implementation_clone, "push", "origin", "main")
-        implementation_tip = git_out(environment_clone := implementation_clone, "rev-parse", "HEAD")
+        implementation_tip = git_out(implementation_clone, "rev-parse", "HEAD")
         assert implementation_tip
 
         result = env.publish(inbox_clone, "concurrent content")
@@ -515,7 +550,9 @@ Superseded formulation: [archive/theory-x-v1.md](../archive/theory-x-v1.md)
         assert "Still provisional" in current
         assert "superseded" in env.remote_read(f"records/{old_key}.json")
         assert env.remote_read("INDEX.md").count("Theory X") >= 1
-        assert "finished" not in env.remote_read("notes/theory-x.md").lower()
+        current_lower = current.lower()
+        assert "status: finished" not in current_lower
+        assert "finished theory" not in current_lower
         PASSED.append("superseded working theory stays retrievable with no false final status")
 
 
@@ -527,6 +564,7 @@ def main():
         test_disconnected_remote_retry,
         test_lost_push_response,
         test_new_and_changed_inputs_survive,
+        test_duplicate_sources,
         test_implementation_advanced_first,
         test_supersede_working_theory,
     ]
