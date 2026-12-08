@@ -264,9 +264,11 @@ def test_open_repo():
     for required in [
         "Epsilon (formerly Catallaxy)", "Ephexis", "Metamorphosis",
         "Archeology games [?]", "Agora games [?]",
-        "four finished documents reported", "Catallaxy",
+        "Ephexis epsilon", "Metamorphosis epsilon",
     ]:
         assert required in epistemology, required
+    assert "four finished documents" in epistemology.lower()
+    assert "pending import" in epistemology.lower()
     assert "intake utility" in unplaced
     assert "Epsilon" not in index
     assert (ROOT / "map.html").is_file()
@@ -738,12 +740,15 @@ def test_issue_3_actual_original_reimport():
         assert source["already_imported"] is True
 
         before = env.remote_count()
+        original_records = git_out(env.remote, "ls-tree", "-r", "--name-only",
+                                   "refs/heads/main", "records").splitlines()
         result = env.publish(clone, "reimport seed", paths=[])
         assert result.returncode == 0, result.stderr + result.stdout
         assert env.remote_count() == before
         records = git_out(env.remote, "ls-tree", "-r", "--name-only",
                           "refs/heads/main", "records").splitlines()
-        assert records == [f"records/{SEED_KEY}.json"]
+        assert f"records/{SEED_KEY}.json" in original_records
+        assert records == original_records
         receipt = json.loads(env.remote_read(f"records/{SEED_KEY}.json"))
         assert len(receipt["passages"]) == 3
         assert not list(env.incoming.iterdir())

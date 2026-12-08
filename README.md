@@ -1,5 +1,7 @@
 # Postplatonism
 
+[Open the visual map](https://lycurgusxlycurgus.github.io/postplatonism/map.html)
+
 Meta-primitive: **Fundamental-value-definition** (base of any philosophical system)
 
 **Corregibilism** (Postplatonic fundamental value) → **Fallibilism** (epistemic & sophic)  
@@ -17,4 +19,4 @@ Computational basis of Corregibilism and its theories → **Access limitation & 
 | Axiology (ode-to-the-goat) | Exploration and energization | Intersonances exploration · Z-values |
 | Logic (logo-isagoge) | Reification and formalization | Verification to syntax · Non-arbitrary semi-formal language |
 
-[Theories, subsystems, and source notes](INDEX.md)
+[Theories, subsystems, and source notes](INDEX.md) · [Set up the local inbox](prompts/inbox-operations.md)

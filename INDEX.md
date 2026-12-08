@@ -4,7 +4,7 @@ Postplatonism is a philosophical system being built branch by branch from primit
 
 > **Proposed synopsis (working status):** “to correct is to understand and to understand is to transform: ourselves and the universe.”
 
-Its computational basis is [Access limitation & Resource limitation](#access-limitation), the foundation shared by the four branches. Utility: [Unplaced material](notes/unplaced.md). [Open the visual map](map.html) by serving the repository root locally (`python -m http.server 8000 --bind 127.0.0.1`), then open `http://127.0.0.1:8000/map.html`.
+Its computational basis is [Access limitation & Resource limitation](#access-limitation), the foundation shared by the four branches. Utility: [Unplaced material](notes/unplaced.md). [Open the visual map](https://lycurgusxlycurgus.github.io/postplatonism/map.html).
 
 ## General
 
