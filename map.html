@@ -944,6 +944,15 @@
     }
   }
 
+  function replaceRoute(parts) {
+    const next = routeKey(parts);
+    const hash = parts.length ? "#/" + next : "#";
+    if (window.location.hash !== hash) {
+      window.history.replaceState(null, "", hash);
+    }
+    render();
+  }
+
   function parentRoute(parts) {
     return parts.slice(0, -1);
   }
@@ -1295,7 +1304,7 @@
   async function aliasBlocks(entry, parts) {
     if (!entry.route) return null;
     const route = entry.route.replace(/^\/+/, "").split("/").filter(Boolean);
-    navigate(route);
+    replaceRoute(route);
     return null;
   }
 
