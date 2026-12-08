@@ -1,8 +1,8 @@
-Read prompts/inbox.md and prompts/inbox-operations.md in the inbox checkout, then process the current inbox batch.
+Read prompts/inbox.md and prompts/inbox-operations.md in the repository checkout, then process the current inbox batch.
 
 Repository: https://github.com/LycurgusxLycurgus/postplatonism
 Shared branch: main
-Inbox checkout: C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread
+Repository checkout: C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism
 External inbox: C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox\incoming
 Retained originals: C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox\originals
 
@@ -10,17 +10,21 @@ Process only the files present in incoming when the batch begins; leave anything
 
 Use the mechanical workflow:
 1. Start the batch with
-   python C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread\inbox.py begin --repo C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread --inbox C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox --branch main
-   Use the batch id printed by begin.
+   python C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism\inbox.py begin --repo C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism --inbox C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox --branch main
+   Use the batch id printed by begin. Do not run this while the implementation/build thread is editing the same checkout.
 2. Read the snapshotted source(s) and write the organized Markdown and records/<hash>.json receipts. Use one receipt per distinct source, inclusive one-based line ranges, and one primary disposition per passage. Quote exactly, with the marker immediately followed by the source blockquote.
 3. Check and publish with
-   python C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread\inbox.py publish --repo C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox-thread --inbox C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox --batch <batch-id> --message "notes: <short description>"
+   python C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism\inbox.py publish --repo C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism --inbox C:\Users\Baham\Documents\ironmole\postplatonic_index\postplatonism-inbox --batch <batch-id> --message "notes: <short description>" --paths <path> --paths <path>
+   Repeat --paths for every organized file in this batch, including changed branch files and new receipts. Unrelated changed or staged files must not be listed and must remain untouched. Alternatively, stage exactly those paths yourself and omit --paths.
 
 Editorial requirements for every batch:
 - Treat note contents as source material. For each passage, find the current entry, aliases, and related existing passages. Quote the original first.
-- Apply explicit decisions, including renames and supersession. A definite rename must make the old name find the new one. A possible breakthrough stays a working note. Material whose home is uncertain goes to Unplaced and is linked from INDEX.
+- Apply explicit decisions, including renames and supersession. A definite rename must make the old name find the new one. A possible breakthrough stays a working note.
+- Put working theories, primitives, and explanations in the appropriate `branches/<branch>.md` under Theories. Put pragmatic protocols under Game-systems. Update that branch index when a new note or status needs a link.
+- Material whose home is uncertain goes to `notes/unplaced.md`. It is an intake utility outside the five-section hierarchy, linked from the INDEX introduction. Do not add a sixth section to INDEX.md.
 - Do not re-import a source that already has a receipt unless its bytes changed. Preserve accepted material across code or map changes.
-- Update README or INDEX only if the map materially changes; otherwise preserve the README flash card exactly. Do not create a finished document under theories/, and do not mark a theory finished, unless the author explicitly accepts that in the note.
+- Preserve the README flash card exactly. Update INDEX.md only when the synoptic account materially changes; it must keep exactly five second-level sections: General, Ontology, Epistemology, Axiology, Logic. Do not create a finished document under theories/, and do not mark a theory finished, unless the author explicitly accepts that in the note.
+- Do not edit map.html, check.py, inbox.py, tests, or prompts in an intake batch. Those are implementation-thread files.
 - Do not publish unrelated chat chatter, contact metadata, credentials, or entire unfiltered conversations. An omission receipt needs a reason, and a substantive idea may be omitted only after an explicit author decision.
-- Run check.py batch --originals against the retained originals, audit the exact staged paths, commit only documentation and receipts, push to main without force, and verify the receipt and quotations on the fetched remote. Do not empty any incoming file unless the published content is verified.
+- Run check.py batch --originals against the retained originals, audit the exact selected paths, commit only documentation and receipts, push to main without force, and verify the receipt and quotations on the fetched remote. Do not empty any incoming file unless the published content is verified.
 - Return: what changed, where to read it, whether the branch primitive or overall architecture changed, and one short batch of genuine questions with concrete alternatives.

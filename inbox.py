@@ -41,6 +41,14 @@ from pathlib import Path, PurePosixPath
 
 INTAKE_ROOT_DOCS = {"README.md", "INDEX.md"}
 DOC_DIRS = {"notes", "theories", "archive"}
+BRANCH_DIR = "branches"
+BRANCH_FILES = {
+    "branches/ontology.md",
+    "branches/epistemology.md",
+    "branches/axiology.md",
+    "branches/logic.md",
+}
+INTAKE_DIRS = DOC_DIRS | {BRANCH_DIR}
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 SOURCE_SUFFIXES = {".txt", ".md"}
 
@@ -142,7 +150,9 @@ def allowed_intake_path(path: str) -> bool:
     pure = PurePosixPath(path)
     if path in INTAKE_ROOT_DOCS:
         return True
-    if len(pure.parts) >= 2 and pure.parts[0] in DOC_DIRS and pure.suffix == ".md":
+    if len(pure.parts) >= 2 and pure.parts[0] in INTAKE_DIRS and pure.suffix == ".md":
+        if pure.parts[0] == BRANCH_DIR and path not in BRANCH_FILES:
+            return False
         return True
     if (len(pure.parts) == 2 and pure.parts[0] == "records"
             and pure.suffix == ".json" and pure.stem and HEX64.fullmatch(pure.stem)):
@@ -353,6 +363,9 @@ def snapshot_inputs(inbox: Path, repo: Path, branch: str):
         retained_key, retained = retain_original(inbox, data, candidate.name, batch)
         need(retained_key == key, "Internal hash mismatch while retaining source")
 
+        already_imported = git(
+            repo, "cat-file", "-e", f"{base}:records/{key}.json", check=False
+        ).returncode == 0
         entry = {
             "name": candidate.name,
             "incoming": str(candidate.resolve()),
@@ -360,7 +373,8 @@ def snapshot_inputs(inbox: Path, repo: Path, branch: str):
             "hash": key,
             "retained": str(retained.resolve()),
             "receipt": f"records/{key}.json",
-            "outcome": "pending",
+            "already_imported": already_imported,
+            "outcome": "already-imported" if already_imported else "pending",
             "holding": None,
             "finalized": False,
         }
@@ -460,9 +474,10 @@ def verify_remote_receipt(repo: Path, remote_ref: str, key: str, originals: Path
             target = passage.get("target")
             need(isinstance(target, str), "Remote receipt passage has no target")
             pure = PurePosixPath(target)
-            need((len(pure.parts) >= 2 and pure.parts[0] in DOC_DIRS
+            need((len(pure.parts) >= 2 and pure.parts[0] in INTAKE_DIRS
                   and pure.suffix == ".md" and not pure.is_absolute()
-                  and ".." not in pure.parts and "\\" not in target and ":" not in target),
+                  and ".." not in pure.parts and "\\" not in target and ":" not in target
+                  and (pure.parts[0] != BRANCH_DIR or target in BRANCH_FILES)),
                  f"Unsafe remote receipt target: {target}")
             target_path = root / target
             target_path.parent.mkdir(parents=True, exist_ok=True)
@@ -497,7 +512,29 @@ def originals_for(originals: Path, key: str):
 # ---------------------------------------------------------------------------
 # Publish and finalize
 
-def publish(repo: Path, inbox: Path, batch: str, message: str | None):
+def normalize_selected(repo: Path, paths):
+    selected = []
+    for raw in paths:
+        text = str(raw)
+        candidate = Path(raw)
+        if candidate.is_absolute():
+            try:
+                candidate = candidate.resolve().relative_to(repo.resolve())
+            except ValueError:
+                raise InboxError(f"Selected path is outside the repository: {raw}")
+        else:
+            need("\\" not in text, f"Invalid selected path: {raw}")
+        rel = PurePosixPath(candidate.as_posix())
+        need(text and rel.as_posix() not in {"", "."} and not rel.is_absolute()
+             and ".." not in rel.parts
+             and all(part not in {"", "."} for part in rel.parts),
+             f"Invalid selected path: {raw}")
+        selected.append(rel.as_posix())
+    return sorted(set(selected))
+
+
+def publish(repo: Path, inbox: Path, batch: str, message: str | None,
+            paths=None):
     journal = load_journal(inbox)
     need(journal, "No batch journal")
     need(journal.get("batch") == batch, f"Batch mismatch: journal is {journal.get('batch')}")
@@ -545,9 +582,11 @@ def publish(repo: Path, inbox: Path, batch: str, message: str | None):
             need(on_shared, f"Missing receipt {relative} for snapshotted source {key}")
             verify_remote_receipt(repo, receipt_ref, key, originals)
 
-    # If a commit was already made, keep it; otherwise commit our edits.
+    # If a commit was already made, keep it; otherwise commit only the paths
+    # selected for this batch.  Unrelated work in the checkout is left alone.
     if journal.get("commit"):
         commit = journal["commit"]
+        selected = journal.get("paths") or []
         need(git(repo, "cat-file", "-e", f"{commit}^{{commit}}", check=False).returncode == 0,
              f"Journal commit is missing: {commit}")
         need(git(repo, "merge-base", "--is-ancestor", commit, "HEAD", check=False).returncode == 0,
@@ -555,33 +594,48 @@ def publish(repo: Path, inbox: Path, batch: str, message: str | None):
         need(current_commit(repo) == commit,
              "Unexpected commits after the journal commit; resolve the batch manually")
     else:
-        expected = sorted(changes)
-        bad = [path for path in expected if not allowed_intake_path(path)]
+        if paths is not None:
+            selected = normalize_selected(repo, paths)
+            bad = [path for path in selected if not allowed_intake_path(path)]
+            if bad:
+                raise InboxError("Refusing selected paths outside the intake whitelist: "
+                                 + ", ".join(bad))
+            if selected:
+                print("Staging selected intake paths: " + ", ".join(selected))
+                stage_exact(repo, selected)
+        else:
+            selected = staged_paths(repo)
+        bad = [path for path in selected if not allowed_intake_path(path)]
         if bad:
-            raise InboxError("Refusing intake changes outside the whitelist: " + ", ".join(bad))
-        if expected:
-            print("Staging exact intake paths: " + ", ".join(expected))
-            stage_exact(repo, expected)
+            raise InboxError("Refusing selected paths outside the intake whitelist: "
+                             + ", ".join(bad))
         staged = staged_paths(repo)
-        bad_staged = [path for path in staged if not allowed_intake_path(path)]
-        if bad_staged:
-            raise InboxError("Refusing staged paths outside the intake whitelist: "
-                             + ", ".join(bad_staged))
-        remaining = changes - set(staged)
-        if remaining:
-            raise InboxError("Unstaged intake changes remain; stage or remove them: "
-                             + ", ".join(sorted(remaining)))
-        if staged:
-            run_checker(repo, originals, base, staged, fetch=False)
+        if set(staged) != set(selected):
+            extra = sorted(set(staged) - set(selected))
+            missing = sorted(set(selected) - set(staged))
+            raise InboxError(
+                "Staged paths do not match the selected batch"
+                + (f"; extra: {extra}" if extra else "")
+                + (f"; missing: {missing}" if missing else "")
+            )
+        absent = sorted(set(selected) - set(changes))
+        if absent:
+            raise InboxError("Selected paths have no changes: " + ", ".join(absent))
+        if selected:
+            run_checker(repo, originals, base, selected, fetch=False)
             commit_message = message.strip() if message and message.strip() else "process inbox batch"
             if not commit_message.startswith("notes:"):
                 commit_message = "notes: " + commit_message
             git(repo, "commit", "-m", commit_message)
             commit = current_commit(repo)
         else:
+            need(all(source.get("already_imported") for source in journal["sources"]),
+                 "No paths selected; pass --paths or stage the organized files for this batch")
             commit = None
+            commit_message = ""
 
         journal["commit"] = commit
+        journal["paths"] = selected
         journal["status"] = "publishing"
         journal["message"] = commit_message if commit else ""
         save_journal(inbox, journal)
@@ -664,9 +718,7 @@ def publish(repo: Path, inbox: Path, batch: str, message: str | None):
 
     # Also compare the files our commit touched, when we have a commit.
     if commit:
-        for path in changed_paths(repo, journal["base"]):
-            if not allowed_intake_path(path):
-                continue
+        for path in journal.get("paths", []):
             local_path = repo / path
             if local_path.exists():
                 remote_bytes = git_bytes(repo, "show", f"{remote_ref}:{path}")
@@ -836,6 +888,8 @@ def parser():
     pub.add_argument("--inbox", required=True)
     pub.add_argument("--batch", required=True)
     pub.add_argument("--message", default=None)
+    pub.add_argument("--paths", action="append", default=None,
+                     help="exact repository path to publish; repeat for each path")
 
     rec = sub.add_parser("recover", help="finish or verify an interrupted batch")
     rec.add_argument("--repo", default=None)
@@ -869,7 +923,8 @@ def main(argv=None):
                     for issue in journal["issues"]:
                         print(f"Left in incoming: {issue['name']}: {issue['reason']}")
             elif args.command == "publish":
-                journal = publish(Path(args.repo).resolve(), inbox, args.batch, args.message)
+                journal = publish(Path(args.repo).resolve(), inbox, args.batch,
+                                  args.message, args.paths)
                 print(f"Batch {journal['batch']} complete at remote {journal.get('remote_tip')}")
             elif args.command == "recover":
                 journal = recover(Path(args.repo) if args.repo else None, inbox)

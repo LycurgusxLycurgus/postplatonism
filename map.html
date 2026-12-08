@@ -1,0 +1,1424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postplatonism map</title>
+<style>
+  :root {
+    --bg: #101112;
+    --surface: #17191b;
+    --surface-2: #1d2023;
+    --line: #2b2f33;
+    --text: #e6e8e6;
+    --muted: #9aa19d;
+    --faint: #6f7773;
+    --accent: #c8f26a;
+    --accent-ink: #10130a;
+    --radius: 10px;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  button, a { font: inherit; }
+  button { color: inherit; }
+
+  .map-shell {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 54px;
+    padding: 10px clamp(12px, 3vw, 28px);
+    border-bottom: 1px solid var(--line);
+    background: rgba(16, 17, 18, 0.96);
+  }
+
+  .topbar .nav {
+    display: flex;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .nav-button {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  .nav-button:hover:not(:disabled),
+  .nav-button:focus-visible {
+    color: var(--text);
+    border-color: var(--faint);
+    background: var(--surface);
+    outline: none;
+  }
+
+  .nav-button:focus-visible { border-color: var(--accent); }
+
+  .nav-button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .path {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+
+  .path strong { color: var(--text); font-weight: 500; }
+
+  .brand {
+    margin-left: auto;
+    color: var(--faint);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .screen {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .page {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    padding: clamp(16px, 3.4vh, 30px) clamp(16px, 4vw, 56px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 1.6vh, 15px);
+  }
+
+  .page[hidden] { display: none; }
+  .page.inactive { visibility: hidden; pointer-events: none; }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--faint);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  h1, h2, h3, p { margin: 0; }
+
+  h1 {
+    font-size: clamp(22px, 2.6vw, 34px);
+    line-height: 1.1;
+    font-weight: 540;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    font-size: clamp(15px, 1.5vw, 18px);
+    font-weight: 520;
+    letter-spacing: -0.01em;
+  }
+
+  h3 {
+    font-size: 13px;
+    font-weight: 520;
+  }
+
+  .muted { color: var(--muted); }
+  .faint { color: var(--faint); }
+  .small { font-size: 12px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+
+  .home {
+    height: 100%;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: minmax(0, auto) minmax(0, 1fr) auto;
+    gap: clamp(8px, 1.8vh, 18px);
+  }
+
+  .foundation {
+    justify-self: center;
+    width: min(740px, 100%);
+    padding: clamp(12px, 2vh, 20px) clamp(14px, 2.2vw, 26px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
+    position: relative;
+  }
+
+  .foundation::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 1px;
+    height: clamp(8px, 1.6vh, 18px);
+    background: var(--line);
+  }
+
+  .foundation-title {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    margin: 2px 0 8px;
+    color: var(--text);
+    font-size: clamp(20px, 2.2vw, 28px);
+    font-weight: 540;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .foundation-title:hover,
+  .foundation-title:focus-visible { color: var(--accent); outline: none; }
+
+  .chain {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .chain-node {
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 6px 9px;
+    color: var(--muted);
+    font-size: 12px;
+    background: rgba(0, 0, 0, 0.12);
+  }
+
+  .chain-node.strong {
+    color: var(--text);
+    border-color: #414842;
+  }
+
+  .chain-label {
+    align-self: center;
+    color: var(--faint);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .fallibilisms {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+  }
+
+  .fallibilism {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .fallibilism:hover,
+  .fallibilism:focus-visible {
+    border-color: var(--accent);
+    color: var(--text);
+    outline: none;
+  }
+
+  .branches {
+    align-self: stretch;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: clamp(8px, 1.4vw, 14px);
+    position: relative;
+  }
+
+  .branches::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -1px;
+    width: 1px;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .branch-card {
+    appearance: none;
+    text-align: left;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: clamp(9px, 1.5vh, 15px) clamp(10px, 1.5vw, 17px);
+    min-height: 0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+  }
+
+  .branch-card:hover {
+    border-color: #4a534b;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px rgba(200, 242, 106, 0.18);
+  }
+
+  .branch-card:focus-visible {
+    border-color: var(--accent);
+    background: var(--surface-2);
+    outline: none;
+    box-shadow: inset 0 0 0 1px rgba(200, 242, 106, 0.35);
+  }
+
+  .branch-card .branch-name { font-size: clamp(14px, 1.6vw, 18px); }
+  .branch-card .branch-primitive { color: var(--muted); font-size: clamp(11px, 1.1vw, 13px); }
+  .branch-card .branch-arrow { color: var(--faint); font-size: 11px; }
+
+  .home-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--faint);
+    font-size: 11px;
+  }
+
+  .home-foot a { color: var(--muted); }
+
+  .head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex: 0 0 auto;
+  }
+
+  .head-copy { min-width: 0; }
+  .head-copy h1 { margin-top: 4px; }
+
+  .summary {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: clamp(9px, 1.5vh, 14px) clamp(11px, 1.4vw, 16px);
+    display: grid;
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+
+  .summary-row {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  .summary-row .label {
+    color: var(--faint);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 10px;
+    padding-top: 2px;
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(8px, 1.3vw, 14px);
+    min-height: 0;
+  }
+
+  .choice {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: clamp(10px, 1.8vh, 16px);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .choice:hover,
+  .choice:focus-visible {
+    border-color: var(--accent);
+    background: var(--surface-2);
+    outline: none;
+  }
+
+  .choice .choice-title {
+    font-size: clamp(16px, 1.8vw, 21px);
+    color: var(--text);
+  }
+
+  .choice .choice-note { color: var(--muted); font-size: 12px; }
+
+  .menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 0;
+  }
+
+  .menu-item {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 9px 11px;
+    text-align: left;
+    cursor: pointer;
+    display: grid;
+    gap: 2px;
+  }
+
+  .menu-item:hover,
+  .menu-item:focus-visible {
+    border-color: var(--accent);
+    background: var(--surface-2);
+    outline: none;
+  }
+
+  .menu-item .item-title { font-size: 13px; }
+  .menu-item .item-note { color: var(--muted); font-size: 11px; }
+  .menu-item .item-status { color: var(--faint); font-size: 10px; }
+
+  .detail {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: clamp(11px, 1.8vh, 17px) clamp(12px, 1.6vw, 18px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .detail p { color: var(--muted); }
+  .detail p strong { color: var(--text); font-weight: 520; }
+  .detail-list {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--muted);
+  }
+  .detail-list li { margin: 2px 0; }
+  .source-row { display: flex; gap: 4px; flex-wrap: wrap; align-items: baseline; }
+
+  .status {
+    align-self: flex-start;
+    border: 1px solid #394136;
+    background: rgba(200, 242, 106, 0.07);
+    color: #c8d6b3;
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .source-link {
+    align-self: flex-start;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(200, 242, 106, 0.35);
+    font-size: 12px;
+  }
+
+  .source-link:hover,
+  .source-link:focus-visible { border-color: var(--accent); outline: none; }
+
+  .empty {
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .error {
+    border: 1px solid #5a3535;
+    background: #1b1414;
+    border-radius: var(--radius);
+    padding: 14px;
+    color: #e4b4b4;
+    font-size: 13px;
+  }
+
+  .pager {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 8px clamp(12px, 3vw, 28px);
+    border-top: 1px solid var(--line);
+    background: rgba(16, 17, 18, 0.96);
+  }
+
+  .pager .spacer { flex: 1; }
+
+  .pager-label {
+    color: var(--faint);
+    font-size: 11px;
+    min-width: 44px;
+    text-align: center;
+  }
+
+  .pager-button {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .pager-button:hover:not(:disabled),
+  .pager-button:focus-visible {
+    color: var(--text);
+    border-color: var(--faint);
+    background: var(--surface);
+    outline: none;
+  }
+
+  .pager-button:disabled { opacity: 0.3; cursor: default; }
+
+  .utility {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: var(--faint);
+    font-size: 11px;
+  }
+
+  .utility a { color: var(--muted); }
+
+  @media (max-width: 720px) {
+    .topbar { min-height: 48px; padding: 7px 12px; gap: 7px; }
+    .brand { display: none; }
+    .path { font-size: 11px; }
+    .page { padding: 12px; gap: 9px; }
+    .home { gap: 9px; }
+    .foundation { padding: 11px 12px; }
+    .foundation-title { font-size: 21px; margin-bottom: 6px; }
+    .chain { gap: 5px; }
+    .chain-node { font-size: 10px; padding: 5px 6px; }
+    .chain-label { font-size: 9px; }
+    .fallibilism { font-size: 10px; padding: 3px 7px; }
+    .branches { gap: 7px; }
+    .branch-card { padding: 8px 9px; }
+    .branch-card .branch-name { font-size: 13px; }
+    .branch-card .branch-primitive { font-size: 10px; }
+    .choices { grid-template-columns: 1fr; gap: 7px; }
+    .choice { padding: 9px 10px; }
+    .summary-row { grid-template-columns: 92px minmax(0, 1fr); }
+    .pager { min-height: 44px; padding: 6px 12px; }
+    .pager-button { padding: 5px 8px; }
+  }
+
+  @media (max-height: 620px) {
+    .topbar { min-height: 44px; padding-top: 5px; padding-bottom: 5px; }
+    .page { padding-top: 10px; padding-bottom: 10px; gap: 7px; }
+    .foundation { padding: 8px 10px; }
+    .foundation-title { font-size: 20px; margin-bottom: 4px; }
+    .fallibilisms { margin-top: 5px; }
+    .branch-card { padding: 7px 9px; }
+    .pager { min-height: 40px; padding-top: 4px; padding-bottom: 4px; }
+  }
+</style>
+</head>
+<body>
+<div class="map-shell">
+  <header class="topbar">
+    <div class="nav">
+      <button class="nav-button" id="home-button" type="button">Home</button>
+      <button class="nav-button" id="back-button" type="button">Back</button>
+    </div>
+    <div class="path" id="path" aria-live="polite"></div>
+    <div class="brand">Postplatonism</div>
+  </header>
+
+  <main class="screen" id="screen"></main>
+
+  <footer class="pager">
+    <button class="pager-button" id="prev-button" type="button">Previous</button>
+    <button class="pager-button" id="next-button" type="button">Next</button>
+    <span class="pager-label" id="pager-label"></span>
+    <span class="spacer"></span>
+    <div class="utility">
+      <a id="unplaced-link" href="notes/unplaced.md" target="_blank" rel="noopener">Unplaced</a>
+      <a id="index-link" href="INDEX.md" target="_blank" rel="noopener">Index source</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const INDEX_URL = new URL("INDEX.md", window.location.href);
+  const SCREEN = document.getElementById("screen");
+  const PATH = document.getElementById("path");
+  const HOME_BUTTON = document.getElementById("home-button");
+  const BACK_BUTTON = document.getElementById("back-button");
+  const PREV_BUTTON = document.getElementById("prev-button");
+  const NEXT_BUTTON = document.getElementById("next-button");
+  const PAGER_LABEL = document.getElementById("pager-label");
+  const UNPLACED_LINK = document.getElementById("unplaced-link");
+  const INDEX_LINK = document.getElementById("index-link");
+
+  const state = {
+    index: null,
+    branchCache: new Map(),
+    textCache: new Map(),
+    route: [],
+    labels: [],
+    pages: [],
+    page: 0,
+    focusRoute: null,
+    renderToken: 0
+  };
+
+  const HEADING = /^(#{1,6})\s+(.+?)\s*$/;
+  const FENCE = /^\s*(`{3,}|~{3,})/;
+  const ANCHOR = /<a\s+(?:id|name)="([^"]+)"[^>]*>/i;
+  const ROUTE_COMMENT = /<!--\s*route:\s*(\S+)\s*-->/i;
+  const ID_COMMENT = /<!--\s*id:\s*(\S+)\s*-->/i;
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function slug(value) {
+    return value
+      .toLowerCase()
+      .replace(/<[^>]+>/g, "")
+      .replace(/`/g, "")
+      .replace(/[^\w\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-");
+  }
+
+  function cleanLines(lines) {
+    return lines.filter((line) => {
+      const trimmed = line.trim();
+      return trimmed
+        && !ANCHOR.test(trimmed)
+        && !ROUTE_COMMENT.test(trimmed)
+        && !ID_COMMENT.test(trimmed);
+    });
+  }
+
+  function makeNode(level, title) {
+    return { level, title, id: "", route: "", lines: [], children: [] };
+  }
+
+  function parseTree(text) {
+    const root = makeNode(0, "");
+    const stack = [root];
+    let fence = null;
+
+    for (const line of text.split(/\r?\n/)) {
+      const fenceMatch = line.match(FENCE);
+      if (fence) {
+        if (fenceMatch && fenceMatch[1][0] === fence[0]
+            && fenceMatch[1].length >= fence.length) {
+          fence = null;
+        }
+        stack[stack.length - 1].lines.push(line);
+        continue;
+      }
+      if (fenceMatch) {
+        fence = fenceMatch[1];
+        stack[stack.length - 1].lines.push(line);
+        continue;
+      }
+
+      const heading = line.match(HEADING);
+      if (heading) {
+        const level = heading[1].length;
+        const node = makeNode(level, heading[2].trim());
+        while (stack.length > 1 && stack[stack.length - 1].level >= level) {
+          stack.pop();
+        }
+        stack[stack.length - 1].children.push(node);
+        stack.push(node);
+      } else {
+        stack[stack.length - 1].lines.push(line);
+      }
+    }
+
+    decorate(root);
+    return root;
+  }
+
+  function decorate(node) {
+    const anchor = node.lines.join("\n").match(ANCHOR);
+    const idComment = node.lines.join("\n").match(ID_COMMENT);
+    const route = node.lines.join("\n").match(ROUTE_COMMENT);
+    node.id = (anchor && anchor[1]) || (idComment && idComment[1]) || slug(node.title);
+    node.route = route ? route[1] : "";
+    node.lines = cleanLines(node.lines);
+    for (const child of node.children) decorate(child);
+  }
+
+  function metadata(lines, label) {
+    const prefix = `**${label}:**`;
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (trimmed.toLowerCase().startsWith(prefix.toLowerCase())) {
+        return trimmed.slice(prefix.length).trim();
+      }
+    }
+    return "";
+  }
+
+  function firstLink(lines, needle) {
+    for (const line of lines) {
+      const match = line.match(/\[([^\]]+)\]\(([^)]+)\)/);
+      if (match && (!needle || match[2].includes(needle))) {
+        return { text: match[1], href: match[2] };
+      }
+    }
+    return null;
+  }
+
+  function nodeByTitle(nodes, title) {
+    return nodes.find((node) => node.title.toLowerCase() === title.toLowerCase());
+  }
+
+  function appendInline(parent, text, baseUrl) {
+    const pattern = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+    let last = 0;
+    let match;
+    while ((match = pattern.exec(text)) !== null) {
+      if (match.index > last) {
+        parent.appendChild(document.createTextNode(text.slice(last, match.index)));
+      }
+      if (match[1] !== undefined) {
+        const label = match[1];
+        const href = match[2];
+        const link = el("a");
+        if (href.startsWith("#/")) {
+          link.href = href;
+          link.textContent = label;
+          link.dataset.route = href.slice(1);
+          link.className = "source-link";
+        } else {
+          const resolved = new URL(href, baseUrl);
+          link.href = resolved.href;
+          link.textContent = label;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.className = "source-link";
+        }
+        parent.appendChild(link);
+      } else if (match[3] !== undefined) {
+        parent.appendChild(el("strong", "", match[3]));
+      } else {
+        parent.appendChild(el("em", "", match[4]));
+      }
+      last = pattern.lastIndex;
+    }
+    if (last < text.length) {
+      parent.appendChild(document.createTextNode(text.slice(last)));
+    }
+  }
+
+  function contentBlocks(lines, baseUrl, options = {}) {
+    const blocks = [];
+    let list = null;
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) {
+        list = null;
+        continue;
+      }
+      if (line.startsWith("- ")) {
+        if (!list) {
+          list = el("ul", "detail-list");
+        }
+        const item = el("li");
+        appendInline(item, line.slice(2), baseUrl);
+        list.appendChild(item);
+        if (!blocks.includes(list)) blocks.push(list);
+        continue;
+      }
+      list = null;
+
+      const status = line.match(/^\*\*Status:\*\*\s*(.*)$/i);
+      if (status) {
+        if (options.hideStatus) continue;
+        const badge = el("span", "status", status[1]);
+        blocks.push(badge);
+        continue;
+      }
+
+      const label = line.match(/^\*\*(.+?):\*\*\s*(.*)$/);
+      if (label) {
+        const p = el("p");
+        p.appendChild(el("strong", "", label[1] + ":"));
+        p.appendChild(document.createTextNode(" "));
+        appendInline(p, label[2], baseUrl);
+        blocks.push(p);
+        continue;
+      }
+
+      const source = line.match(/^Read source:\s*(.+)$/i);
+      if (source) {
+        const p = el("p", "source-row");
+        p.appendChild(el("span", "small faint", "Read source: "));
+        appendInline(p, source[1], baseUrl);
+        blocks.push(p);
+        continue;
+      }
+
+      const p = el("p");
+      appendInline(p, line, baseUrl);
+      blocks.push(p);
+    }
+    return blocks;
+  }
+
+  async function loadText(url) {
+    const key = url.href || String(url);
+    if (!state.textCache.has(key)) {
+      const request = fetch(key, { cache: "no-store" }).then((response) => {
+        if (!response.ok) throw new Error(`Could not load ${key} (${response.status})`);
+        return response.text();
+      });
+      state.textCache.set(key, request);
+    }
+    return state.textCache.get(key);
+  }
+
+  function sectionsOf(root) {
+    const sections = [];
+    const walk = (nodes) => {
+      for (const node of nodes) {
+        if (node.level === 2) {
+          sections.push(node);
+        } else {
+          walk(node.children);
+        }
+      }
+    };
+    walk(root.children);
+    return sections;
+  }
+
+  async function loadIndex() {
+    if (state.index) return state.index;
+    const text = await loadText(INDEX_URL);
+    const root = parseTree(text);
+    const sections = sectionsOf(root);
+    const general = sections.find((node) => node.id === "general")
+      || sections.find((node) => node.title.toLowerCase() === "general");
+    const branches = sections.filter((node) => node !== general).map((node) => {
+      const link = firstLink(node.lines, "branches/");
+      if (!link) return null;
+      const url = new URL(link.href, INDEX_URL);
+      const file = url.pathname.split("/").pop() || "";
+      return {
+        id: file.replace(/\.md$/i, ""),
+        title: node.title,
+        primitive: metadata(node.lines, "Primitive"),
+        concepts: metadata(node.lines, "Fundamental concepts"),
+        url,
+        node
+      };
+    }).filter(Boolean);
+
+    const unplaced = firstLink(root.lines, "notes/unplaced.md");
+    if (unplaced) UNPLACED_LINK.href = new URL(unplaced.href, INDEX_URL).href;
+
+    state.index = { root, general, branches };
+    return state.index;
+  }
+
+  async function loadBranch(branch) {
+    if (state.branchCache.has(branch.id)) return state.branchCache.get(branch.id);
+    const text = await loadText(branch.url);
+    const root = parseTree(text);
+    const groups = sectionsOf(root);
+    const loaded = {
+      ...branch,
+      root,
+      groups,
+      primitive: metadata(root.lines, "Primitive") || branch.primitive,
+      concepts: metadata(root.lines, "Fundamental concepts") || branch.concepts,
+      intro: cleanLines(root.lines).filter((line) => {
+        const trimmed = line.trim();
+        return !/^\*\*(Primitive|Fundamental concepts):\*\*/i.test(trimmed);
+      })
+    };
+    state.branchCache.set(branch.id, loaded);
+    return loaded;
+  }
+
+  function groupByRoute(branch, routeId) {
+    return branch.groups.find((group) => group.id === routeId)
+      || branch.groups.find((group) => slug(group.title) === routeId);
+  }
+
+  function entryByRoute(group, routeId) {
+    if (!group) return null;
+    return group.children.find((entry) => entry.id === routeId)
+      || group.children.find((entry) => slug(entry.title) === routeId);
+  }
+
+  function childByRoute(entry, routeId) {
+    if (!entry) return null;
+    return entry.children.find((child) => child.id === routeId)
+      || entry.children.find((child) => slug(child.title) === routeId);
+  }
+
+  function routeFromHash() {
+    const raw = window.location.hash.replace(/^#/, "");
+    if (!raw || raw === "/") return [];
+    return raw.replace(/^\/+/, "").split("/").filter(Boolean).map((part) => {
+      try { return decodeURIComponent(part); } catch { return part; }
+    });
+  }
+
+  function routeKey(parts) {
+    return parts.map(encodeURIComponent).join("/");
+  }
+
+  function navigate(parts, focusRoute) {
+    state.focusRoute = focusRoute || null;
+    const next = routeKey(parts);
+    if (routeKey(state.route) === next) {
+      render();
+      return;
+    }
+    if (parts.length === 0) {
+      window.location.hash = "";
+    } else {
+      window.location.hash = "/" + next;
+    }
+  }
+
+  function parentRoute(parts) {
+    return parts.slice(0, -1);
+  }
+
+  function branchFromRoute(parts) {
+    if (!state.index || !parts.length) return null;
+    return state.index.branches.find((branch) => branch.id === parts[0]) || null;
+  }
+
+  function pathLabel(parts) {
+    if (!parts.length) return "Home";
+    const bits = [];
+    const index = state.index;
+    if (parts[0] === "general") {
+      bits.push("General");
+    } else {
+      const branch = index && index.branches.find((item) => item.id === parts[0]);
+      bits.push(branch ? branch.title : parts[0]);
+      if (parts[1]) {
+        const group = branch && state.branchCache.get(branch.id)
+          && groupByRoute(state.branchCache.get(branch.id), parts[1]);
+        bits.push(group ? group.title : parts[1]);
+        if (parts[2]) {
+          const entry = group && entryByRoute(group, parts[2]);
+          bits.push(entry ? entry.title : parts[2]);
+          if (parts[3]) {
+            const child = childByRoute(entry, parts[3]);
+            bits.push(child ? child.title : parts[3]);
+          }
+        }
+      }
+    }
+    return bits.join(" / ");
+  }
+
+  function setPath(parts) {
+    PATH.textContent = "";
+    const label = pathLabel(parts);
+    PATH.title = label;
+    const strong = el("strong", "", label);
+    PATH.appendChild(strong);
+  }
+
+  function button(className, title, note, route, options = {}) {
+    const node = el("button", className);
+    node.type = "button";
+    node.dataset.route = routeKey(route);
+    node.appendChild(el("span", options.titleClass || "item-title", title));
+    if (note) node.appendChild(el("span", options.noteClass || "item-note", note));
+    if (options.status) node.appendChild(el("span", "item-status", options.status));
+    return node;
+  }
+
+  function statusOf(node) {
+    return metadata(node.lines, "Status");
+  }
+
+  function descriptionOf(node) {
+    const lines = cleanLines(node.lines).filter((line) => {
+      const trimmed = line.trim();
+      return !/^\*\*Status:\*\*/i.test(trimmed)
+        && !/^Read source:/i.test(trimmed)
+        && !/^\*\*(Primitive|Fundamental concepts):\*\*/i.test(trimmed);
+    });
+    return lines.find((line) => line.trim()) || "";
+  }
+
+  function detailBlocks(node, baseUrl, options = {}) {
+    const blocks = [];
+    const status = statusOf(node);
+    if (status && !options.hideStatus) blocks.push(el("span", "status", status));
+    const lines = cleanLines(node.lines).filter((line) => {
+      const trimmed = line.trim();
+      return !/^\*\*Status:\*\*/i.test(trimmed)
+        && !/^Read source:/i.test(trimmed);
+    });
+    blocks.push(...contentBlocks(lines, baseUrl, { hideStatus: true }));
+    const sourceLines = node.lines.filter((line) => /^Read source:/i.test(line.trim()));
+    for (const line of sourceLines) {
+      const match = line.match(/^Read source:\s*(.+)$/i);
+      if (!match) continue;
+      const p = el("p", "source-row");
+      p.appendChild(el("span", "small faint", "Read source: "));
+      appendInline(p, match[1], baseUrl);
+      blocks.push(p);
+    }
+    if (node.children.length) {
+      blocks.push(el("h2", "", "Subsystems"));
+      const list = el("div", "menu-list");
+      for (const child of node.children) {
+        list.appendChild(button("menu-item", child.title, descriptionOf(child),
+          [...state.route, child.id], { status: statusOf(child) }));
+      }
+      blocks.push(list);
+    }
+    return blocks;
+  }
+
+  function newPage() {
+    const page = el("section", "page");
+    page.setAttribute("aria-label", "Menu page");
+    if (state.pages.length > 0) page.classList.add("inactive");
+    return page;
+  }
+
+  function paginate(blocks) {
+    SCREEN.textContent = "";
+    state.pages = [];
+    state.page = 0;
+
+    let page = newPage();
+    SCREEN.appendChild(page);
+    state.pages.push(page);
+
+    const pushPage = () => {
+      page = newPage();
+      SCREEN.appendChild(page);
+      state.pages.push(page);
+    };
+    const fits = () => page.scrollHeight <= page.clientHeight + 1;
+
+    for (const block of blocks) {
+      const isGroup = block.classList
+        && (block.classList.contains("menu-list") || block.classList.contains("choices"));
+      if (isGroup) {
+        const template = block;
+        let container = null;
+        for (const item of [...template.children]) {
+          if (!container) {
+            container = template.cloneNode(false);
+            page.appendChild(container);
+          }
+          container.appendChild(item);
+          if (fits()) continue;
+          if (container.children.length > 1) {
+            container.removeChild(item);
+            pushPage();
+            container = template.cloneNode(false);
+            page.appendChild(container);
+            container.appendChild(item);
+          } else if (page.children.length > 1) {
+            page.removeChild(container);
+            pushPage();
+            container = template.cloneNode(false);
+            page.appendChild(container);
+            container.appendChild(item);
+          }
+        }
+        continue;
+      }
+
+      page.appendChild(block);
+      if (!fits() && page.children.length > 1) {
+        page.removeChild(block);
+        pushPage();
+        page.appendChild(block);
+      }
+    }
+
+    if (!state.pages.some((item) => item.children.length)) {
+      state.pages[0].appendChild(el("div", "empty", "No entries yet."));
+    }
+
+    showPage(0, false);
+  }
+
+  function showPage(index, focus = true) {
+    if (!state.pages.length) return;
+    state.page = Math.max(0, Math.min(index, state.pages.length - 1));
+    state.pages.forEach((page, number) => {
+      page.classList.toggle("inactive", number !== state.page);
+      page.hidden = false;
+    });
+    PREV_BUTTON.disabled = state.page === 0;
+    NEXT_BUTTON.disabled = state.page === state.pages.length - 1;
+    PAGER_LABEL.textContent = state.pages.length > 1
+      ? `${state.page + 1} / ${state.pages.length}`
+      : "";
+    if (focus) {
+      const target = state.pages[state.page].querySelector(
+        "button, a, [tabindex]"
+      );
+      if (target) target.focus({ preventScroll: true });
+    }
+  }
+
+  function generalChild(general, label) {
+    if (!general) return null;
+    const needle = label.toLowerCase();
+    return general.children.find((child) => child.title.toLowerCase().startsWith(needle)) || null;
+  }
+
+  function shortLabel(title) {
+    return title.replace(/\s*\([^)]*\)\s*$/, "").trim() || title;
+  }
+
+  function homeBlocks(index) {
+    const general = index.general;
+    const corregibilism = generalChild(general, "Corregibilism");
+    const access = generalChild(general, "Access limitation");
+    const fallibilisms = general
+      ? general.children.filter((child) => child !== corregibilism && child !== access)
+      : [];
+    const home = el("div", "home");
+    const foundation = el("section", "foundation");
+    foundation.appendChild(el("p", "eyebrow", "General / foundation"));
+    const title = el("button", "foundation-title",
+      corregibilism ? corregibilism.title : "Corregibilism");
+    title.type = "button";
+    title.dataset.route = "general";
+    foundation.appendChild(title);
+
+    const chain = el("div", "chain");
+    const accessNode = el("span", "chain-node");
+    accessNode.textContent = access ? access.title : "Access limitation & Resource limitation";
+    chain.appendChild(accessNode);
+    chain.appendChild(el("span", "chain-label", "computational basis"));
+    chain.appendChild(el("span", "chain-node strong",
+      corregibilism ? corregibilism.title : "Corregibilism"));
+    foundation.appendChild(chain);
+
+    const fall = el("div", "fallibilisms");
+    const labels = fallibilisms.length
+      ? fallibilisms.map((child) => shortLabel(child.title))
+      : ["Epistemic fallibilism", "Sophic fallibilism"];
+    for (const label of labels) {
+      const item = el("button", "fallibilism", label);
+      item.type = "button";
+      item.dataset.route = "general";
+      fall.appendChild(item);
+    }
+    foundation.appendChild(fall);
+    home.appendChild(foundation);
+
+    const branches = el("div", "branches");
+    for (const branch of index.branches) {
+      const card = el("button", "branch-card");
+      card.type = "button";
+      card.dataset.route = branch.id;
+      card.appendChild(el("span", "branch-name", branch.title));
+      card.appendChild(el("span", "branch-primitive", branch.primitive || "No primitive recorded."));
+      card.appendChild(el("span", "branch-arrow", "Open branch"));
+      branches.appendChild(card);
+    }
+    home.appendChild(branches);
+
+    const foot = el("div", "home-foot");
+    const left = el("span", "", "Choose the foundation or a branch.");
+    const right = el("span", "", "Unplaced material is kept outside the five-section hierarchy.");
+    foot.appendChild(left);
+    foot.appendChild(right);
+    home.appendChild(foot);
+
+    return [home];
+  }
+
+  function generalBlocks(general, index) {
+    const blocks = [];
+    const head = el("div", "head");
+    const copy = el("div", "head-copy");
+    copy.appendChild(el("p", "eyebrow", "General / foundation"));
+    copy.appendChild(el("h1", "", "What underlies Postplatonism"));
+    head.appendChild(copy);
+    blocks.push(head);
+
+    const intro = el("div", "summary");
+    for (const line of cleanLines(general.lines)) {
+      if (!line.trim()) continue;
+      const p = el("p", "");
+      appendInline(p, line.trim(), INDEX_URL);
+      intro.appendChild(p);
+    }
+    blocks.push(intro);
+
+    for (const child of general.children) {
+      blocks.push(el("h2", "", child.title));
+      blocks.push(...contentBlocks(child.lines, INDEX_URL));
+    }
+    return blocks;
+  }
+
+  async function branchBlocks(branch, parts) {
+    const loaded = await loadBranch(branch);
+    const blocks = [];
+    const head = el("div", "head");
+    const copy = el("div", "head-copy");
+    copy.appendChild(el("p", "eyebrow", "Branch"));
+    copy.appendChild(el("h1", "", loaded.title));
+    head.appendChild(copy);
+    blocks.push(head);
+
+    const summary = el("div", "summary");
+    if (loaded.primitive) {
+      const row = el("div", "summary-row");
+      row.appendChild(el("span", "label", "Primitive"));
+      row.appendChild(el("span", "", loaded.primitive));
+      summary.appendChild(row);
+    }
+    if (loaded.concepts) {
+      const row = el("div", "summary-row");
+      row.appendChild(el("span", "label", "Fundamental concepts"));
+      row.appendChild(el("span", "", loaded.concepts));
+      summary.appendChild(row);
+    }
+    blocks.push(summary);
+
+    if (loaded.intro.length) {
+      blocks.push(...contentBlocks(loaded.intro, loaded.url));
+    }
+
+    const choices = el("div", "choices");
+    for (const group of loaded.groups) {
+      const count = group.children.length;
+      const choice = el("button", "choice");
+      choice.type = "button";
+      choice.dataset.route = routeKey([...parts, group.id]);
+      choice.appendChild(el("span", "choice-title", group.title));
+      choice.appendChild(el("span", "choice-note",
+        count ? `${count} indexed ${count === 1 ? "entry" : "entries"}` : "No indexed entries yet."));
+      choices.appendChild(choice);
+    }
+    blocks.push(choices);
+    return blocks;
+  }
+
+  function groupBlocks(branch, group, parts) {
+    const blocks = [];
+    const head = el("div", "head");
+    const copy = el("div", "head-copy");
+    copy.appendChild(el("p", "eyebrow", branch.title));
+    copy.appendChild(el("h1", "", group.title));
+    head.appendChild(copy);
+    blocks.push(head);
+
+    if (!group.children.length) {
+      blocks.push(el("div", "empty", "No indexed entries yet."));
+      return blocks;
+    }
+
+    const list = el("div", "menu-list");
+    for (const entry of group.children) {
+      list.appendChild(button("menu-item", entry.title, descriptionOf(entry),
+        [...parts, entry.id], { status: statusOf(entry) }));
+    }
+    blocks.push(list);
+    return blocks;
+  }
+
+  async function aliasBlocks(entry, parts) {
+    if (!entry.route) return null;
+    const route = entry.route.replace(/^\/+/, "").split("/").filter(Boolean);
+    navigate(route);
+    return null;
+  }
+
+  function entryBlocks(branch, group, entry, parts) {
+    const blocks = [];
+    const head = el("div", "head");
+    const copy = el("div", "head-copy");
+    copy.appendChild(el("p", "eyebrow", `${branch.title} / ${group.title}`));
+    copy.appendChild(el("h1", "", entry.title));
+    head.appendChild(copy);
+    blocks.push(head);
+    blocks.push(...detailBlocks(entry, branch.url));
+    return blocks;
+  }
+
+  async function render() {
+    const token = ++state.renderToken;
+    const parts = routeFromHash();
+    state.route = parts;
+    HOME_BUTTON.disabled = false;
+    BACK_BUTTON.disabled = parts.length === 0;
+
+    try {
+      const index = await loadIndex();
+      if (token !== state.renderToken) return;
+
+      let blocks;
+      if (!parts.length) {
+        blocks = homeBlocks(index);
+      } else if (parts[0] === "general") {
+        if (!index.general) throw new Error("INDEX.md has no General section.");
+        blocks = generalBlocks(index.general, index);
+      } else {
+        const branch = branchFromRoute(parts);
+        if (!branch) throw new Error(`Unknown branch route: ${parts[0]}`);
+        const loaded = await loadBranch(branch);
+        if (token !== state.renderToken) return;
+        const group = parts[1] ? groupByRoute(loaded, parts[1]) : null;
+        if (!parts[1]) {
+          blocks = await branchBlocks(branch, parts);
+        } else if (!group) {
+          throw new Error(`Unknown group route: ${parts[1]}`);
+        } else if (!parts[2]) {
+          blocks = groupBlocks(loaded, group, parts);
+        } else {
+          const entry = entryByRoute(group, parts[2]);
+          if (!entry) throw new Error(`Unknown entry route: ${parts[2]}`);
+          if (entry.route) {
+            blocks = await aliasBlocks(entry, parts);
+            if (blocks === null) return;
+          } else if (!parts[3]) {
+            blocks = entryBlocks(loaded, group, entry, parts);
+          } else {
+            const child = childByRoute(entry, parts[3]);
+            if (!child) throw new Error(`Unknown subsystem route: ${parts[3]}`);
+            blocks = entryBlocks(loaded, group, child, parts);
+          }
+        }
+      }
+
+      if (token !== state.renderToken) return;
+      setPath(parts);
+      paginate(blocks);
+      if (state.focusRoute) {
+        const target = SCREEN.querySelector(`[data-route="${CSS.escape(state.focusRoute)}"]`);
+        if (target) target.focus({ preventScroll: true });
+        state.focusRoute = null;
+      }
+    } catch (error) {
+      if (token !== state.renderToken) return;
+      setPath(parts);
+      const box = el("div", "error");
+      box.appendChild(el("strong", "", "Could not open this menu. "));
+      box.appendChild(document.createTextNode(error.message || String(error)));
+      const home = el("p", "");
+      const link = el("a", "source-link", "Return Home");
+      link.href = "#";
+      link.dataset.route = "";
+      home.appendChild(link);
+      box.appendChild(home);
+      paginate([el("h1", "", "Something is missing"), box]);
+    }
+  }
+
+  HOME_BUTTON.addEventListener("click", () => navigate([]));
+  BACK_BUTTON.addEventListener("click", () => {
+    const parent = parentRoute(state.route);
+    navigate(parent, routeKey(state.route));
+  });
+  PREV_BUTTON.addEventListener("click", () => showPage(state.page - 1));
+  NEXT_BUTTON.addEventListener("click", () => showPage(state.page + 1));
+
+  document.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-route]");
+    if (!target) return;
+    event.preventDefault();
+    const raw = target.dataset.route || "";
+    if (!raw) {
+      navigate([]);
+      return;
+    }
+    const parts = raw.split("/").filter(Boolean).map((part) => {
+      try { return decodeURIComponent(part); } catch { return part; }
+    });
+    navigate(parts, raw);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.route.length) {
+      event.preventDefault();
+      navigate(parentRoute(state.route), routeKey(state.route));
+    }
+  });
+
+  window.addEventListener("hashchange", render);
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(render, 120);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

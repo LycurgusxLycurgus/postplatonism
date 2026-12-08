@@ -5,11 +5,11 @@
 
 Eu-reification is the working name for simplifying (synopsizing) primitives, concepts, and explanations into caloric-low-cost, easy, frictionless stories so that an idea or meme can be assimilated faster. The author's existing note connects the storybrand one-liner — problem -> solution -> result/transformation — to communicating an idea.
 
-The parenthetical “synoptic game-system/outputs” in the source heading is an older routing label. It does not establish a separate finished theory; [synoptic-reification](../INDEX.md#synoptic-reification) has a dedicated written source pending.
+The parenthetical “synoptic game-system/outputs” in the source heading is an older routing label. It does not establish a separate finished theory; [synoptic-reification](../branches/logic.md#synoptic-reification) has a dedicated written source pending.
 
 ## Definition, storybrand, and Aristotle causes
 
-[source 1c21d38472261bb531dafd8da78b2f7a9471c59b54a92bfbc14107b1cb9cf958 L3-L17]
+[source 7da8437130fd14adad7a5ab736336e63ff156250b1babffc6d797cc4d7e26ae3 L3-L17]
 > # Logic
 > 
 > ## Eu-reification (synoptic game-system/outputs)
@@ -28,7 +28,7 @@ The parenthetical “synoptic game-system/outputs” in the source heading is an
 
 ## Eu-reification of eu-reification
 
-[source 1c21d38472261bb531dafd8da78b2f7a9471c59b54a92bfbc14107b1cb9cf958 L18-L26]
+[source 7da8437130fd14adad7a5ab736336e63ff156250b1babffc6d797cc4d7e26ae3 L18-L26]
 > - eu-reification of eu-reification = introduce a rapid synopsis of the story (one-liner), then present the spoilers (key storypoints) and let the spectator to fill the rest (conjecturing).
 > 	\n
 > 	- e.g. postplatonism; one: understand ourselves and the universe requires constant annihilation of our worst explanations of us and the universe in order to transform the universe and our lives  (eidos-ousia)

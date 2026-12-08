@@ -96,13 +96,21 @@ LINK = re.compile(
     r"!?\[[^\]]*\]\(\s*(<[^>]+>|[^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\s*\)"
 )
 SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
-DOC_DIRS = ("notes", "theories", "archive")
+DOC_DIRS = ("notes", "theories", "archive", "branches")
+MARKER_DIRS = {"notes", "theories", "archive", "branches"}
+BRANCH_FILES = {
+    "branches/ontology.md",
+    "branches/epistemology.md",
+    "branches/axiology.md",
+    "branches/logic.md",
+}
 ROOT_DOCS = ("README.md", "INDEX.md")
 RECORD_DIR = "records"
 
 WHITELIST_ERROR = (
     "Staged path is outside the intake whitelist "
-    "(README.md, INDEX.md, notes/*.md, theories/*.md, archive/*.md, records/*.json): "
+    "(README.md, INDEX.md, branches/*.md, notes/*.md, theories/*.md, "
+    "archive/*.md, records/*.json): "
 )
 
 
@@ -153,12 +161,13 @@ def valid_marker_target(name):
     path = PurePosixPath(name)
     return (
         len(path.parts) >= 2
-        and path.parts[0] in DOC_DIRS
+        and path.parts[0] in MARKER_DIRS
         and path.suffix == ".md"
         and not path.is_absolute()
         and ".." not in path.parts
         and "\\" not in name
         and ":" not in name
+        and (path.parts[0] != "branches" or name in BRANCH_FILES)
     )
 
 
@@ -205,7 +214,8 @@ def structural_record(root, record_path, marker_owner):
         require("reason" not in passage, f"{where}: reason is only valid for omit")
         target = passage.get("target")
         require(isinstance(target, str) and valid_marker_target(target),
-                f"{where}: target must be a Markdown file under notes/, theories/, or archive/")
+                f"{where}: target must be a Markdown file under notes/, theories/, "
+                "archive/, or one of the four branch files")
         doc = repo_file(root, target).read_text(encoding="utf-8")
         marker = f"[source {key} L{a}-L{b}]"
         rows = doc.splitlines()
@@ -238,6 +248,46 @@ def collect_doc_files(root):
         if base.is_dir():
             files.extend(sorted(base.rglob("*.md")))
     return files
+
+
+
+ANCHOR = re.compile(r'<a\s+(?:id|name)="([^"]+)"\s*</a>|<a\s+(?:id|name)="([^"]+)"', re.I)
+HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+
+
+def heading_slug(text):
+    """Approximate the GitHub heading anchor for a Markdown heading."""
+    text = re.sub(r"<[^>]+>", "", text)
+    text = text.replace("`", "")
+    text = text.lower()
+    text = re.sub(r"[^\w\s-]", "", text, flags=re.UNICODE)
+    text = re.sub(r"\s+", "-", text.strip())
+    return text
+
+
+def anchor_ids(path):
+    ids = set()
+    fence = None
+    for row in path.read_text(encoding="utf-8").splitlines():
+        match = FENCE.match(row)
+        if fence:
+            if match and match.group(1)[0] == fence[0] and len(match.group(1)) >= len(fence):
+                fence = None
+            continue
+        if match:
+            fence = match.group(1)
+            continue
+        for anchor in ANCHOR.finditer(row):
+            value = anchor.group(1) or anchor.group(2)
+            if value:
+                ids.add(value)
+        heading = HEADING.match(row)
+        if heading:
+            ids.add(heading_slug(heading.group(2)))
+        comment = re.fullmatch(r"<!--\s*id:\s*([^\s]+)\s*-->", row.strip())
+        if comment:
+            ids.add(comment.group(1))
+    return ids
 
 
 def markdown_links(path):
@@ -278,17 +328,97 @@ def check_links(root):
                 continue
             if SCHEME.match(target):
                 continue
-            target = target.split("#", 1)[0]
-            if not target:
+            path_part, _, fragment = target.partition("#")
+            if not path_part:
                 continue
-            target = urllib.parse.unquote(target)
+            target = urllib.parse.unquote(path_part)
             resolved = (doc.parent / target).resolve()
             require(resolved.is_relative_to(root.resolve()),
                     f"{doc.relative_to(root)}:{number}: link escapes repository: {target}")
             require(resolved.is_file(),
                     f"{doc.relative_to(root)}:{number}: broken relative link: {target}")
+            if fragment and resolved.suffix.lower() == ".md":
+                fragment = urllib.parse.unquote(fragment)
+                require(fragment in anchor_ids(resolved),
+                        f"{doc.relative_to(root)}:{number}: broken anchor: {target}#{fragment}")
             checked += 1
     return checked
+
+
+EXPECTED_INDEX_SECTIONS = (
+    ("General", None),
+    ("Ontology (monadology)", "branches/ontology.md"),
+    ("Epistemology (logo-zetesis)", "branches/epistemology.md"),
+    ("Axiology (ode-to-the-goat)", "branches/axiology.md"),
+    ("Logic (logo-isagoge)", "branches/logic.md"),
+)
+BRANCH_GROUPS = ("Theories", "Game-systems")
+
+
+def h2_sections(path):
+    """Return (intro rows, [(heading, body rows), ...]) outside fences."""
+    intro = []
+    sections = []
+    current = None
+    fence = None
+    for row in path.read_text(encoding="utf-8").splitlines():
+        match = FENCE.match(row)
+        if fence:
+            if match and match.group(1)[0] == fence[0] and len(match.group(1)) >= len(fence):
+                fence = None
+            if current is not None:
+                current[1].append(row)
+            else:
+                intro.append(row)
+            continue
+        if match:
+            fence = match.group(1)
+            if current is not None:
+                current[1].append(row)
+            else:
+                intro.append(row)
+            continue
+        heading = re.match(r"^##\s+(.+?)\s*$", row)
+        if heading:
+            current = (heading.group(1), [])
+            sections.append(current)
+        elif current is None:
+            intro.append(row)
+        else:
+            current[1].append(row)
+    return intro, sections
+
+
+def check_index_structure(root):
+    index = root / "INDEX.md"
+    intro, sections = h2_sections(index)
+    actual = [title for title, _ in sections]
+    expected = [title for title, _ in EXPECTED_INDEX_SECTIONS]
+    require(actual == expected,
+            "INDEX.md must have exactly five level-two sections in this order: "
+            + ", ".join(expected))
+
+    intro_text = "\n".join(intro)
+    require(re.search(r"\]\(notes/unplaced\.md\)", intro_text),
+            "INDEX.md introduction must link Unplaced material at notes/unplaced.md")
+
+    for title, branch in EXPECTED_INDEX_SECTIONS:
+        if branch is None:
+            continue
+        body = "\n".join(dict(sections)[title])
+        require(f"]({branch})" in body,
+                f"INDEX.md section {title} must link its branch index: {branch}")
+        require("**Primitive:**" in body,
+                f"INDEX.md section {title} must retain its primitive")
+        require("**Fundamental concepts:**" in body,
+                f"INDEX.md section {title} must retain its fundamental concepts")
+        branch_path = root / branch
+        require(branch_path.is_file(), f"Missing branch index: {branch}")
+        _, groups = h2_sections(branch_path)
+        require([name for name, _ in groups] == list(BRANCH_GROUPS),
+                f"{branch} must contain Theories and Game-systems, in that order")
+
+    require((root / "map.html").is_file(), "Missing map.html")
 
 
 def scan_doc_markers(root, marker_owner):
@@ -308,6 +438,7 @@ def scan_doc_markers(root, marker_owner):
 def repo_mode(root):
     require((root / "README.md").is_file(), "Missing README.md")
     require((root / "INDEX.md").is_file(), "Missing INDEX.md")
+    check_index_structure(root)
     records = sorted((root / RECORD_DIR).glob("*.json"))
     require(records, "No receipts in records/")
     marker_owner = {}
@@ -396,8 +527,38 @@ def markers_in_doc(path):
             yield match.group(1)
 
 
-def changed_source_requirements(root, changes):
-    """Return the hashes that this batch must verify against originals."""
+def marker_blocks(path_or_text):
+    """Return marker line -> quoted block text for a path or document text."""
+    if isinstance(path_or_text, Path):
+        rows = path_or_text.read_text(encoding="utf-8").splitlines()
+    else:
+        rows = path_or_text.splitlines()
+    blocks = {}
+    for index, row in enumerate(rows):
+        match = MARKER.fullmatch(row)
+        if not match:
+            continue
+        end = index + 1
+        while end < len(rows) and rows[end].startswith("> "):
+            end += 1
+        blocks[row] = "\n".join(rows[index:end])
+    return blocks
+
+
+def base_marker_blocks(root, base, rel):
+    try:
+        text = git(root, "show", f"{base}:{rel}", text=False).stdout.decode("utf-8")
+    except (CheckError, UnicodeDecodeError):
+        return {}
+    return marker_blocks(text)
+
+
+def changed_source_requirements(root, changes, base):
+    """Return the hashes that this batch must verify against originals.
+
+    A marker inherited unchanged from the batch base does not need its original
+    again.  A new or edited quotation does, as does any new or modified receipt.
+    """
     required = {}
     for rel in changes:
         path = root / rel
@@ -406,8 +567,13 @@ def changed_source_requirements(root, changes):
             if key:
                 required[key] = f"new or modified receipt {rel}"
         if rel.endswith(".md") and PurePosixPath(rel).parts[0] in DOC_DIRS and path.is_file():
-            for key in markers_in_doc(path):
-                required.setdefault(key, f"changed quotation in {rel}")
+            current = marker_blocks(path)
+            previous = base_marker_blocks(root, base, rel)
+            for marker, block in current.items():
+                if previous.get(marker) == block:
+                    continue
+                key = MARKER.fullmatch(marker).group(1)
+                required.setdefault(key, f"changed quotation {marker} in {rel}")
     # A changed receipt points at a target that may itself be unchanged; the
     # receipt is enough to require the bytes.
     return required
@@ -439,7 +605,8 @@ def audit_staged(root, expected=None):
         allowed = (
             path in ROOT_DOCS
             or (len(pure.parts) >= 2 and pure.parts[0] in DOC_DIRS
-                and pure.suffix == ".md")
+                and pure.suffix == ".md"
+                and (pure.parts[0] != "branches" or path in BRANCH_FILES))
             or (len(pure.parts) == 2 and pure.parts[0] == RECORD_DIR
                 and pure.suffix == ".json")
         )
@@ -473,7 +640,7 @@ def batch_mode(root, originals, explicit_base, do_fetch, expected):
 
     base = current_base(root, explicit_base, do_fetch)
     changes = changed_paths(root, base)
-    required = changed_source_requirements(root, changes)
+    required = changed_source_requirements(root, changes, base)
 
     verified = set()
     for record_path in records:
