@@ -8,7 +8,7 @@ Its computational basis is [Access limitation & Resource limitation](#access-lim
 
 ## General
 
-General is the foundation shared by the four branches. It is not a fifth branch.
+**Fundamental-value-definition** is the meta-primitive: the base of any philosophical system. General states the fundamental value adopted by Postplatonism and the two pragmatic values derived from it.
 
 ### Corregibilism
 
@@ -23,9 +23,13 @@ General is the foundation shared by the four branches. It is not a fifth branch.
 
 Our explanations of the world can be mistaken and are open to correction. *(Editorial gloss.)*
 
+**Epistemic fallibilism → Epistemic optimism.** If no law of physics or mathematics rules out a solution, approach its discovery and realization as a problem of knowledge, ingenuity, and engineering.
+
 ### Sophic fallibilism (Sophofallibilism)
 
 Sophic fallibilism extends fallibilism to errors concerning our lives and our individual and collective subjectivity. *(Editorial gloss.)*
+
+**Sophic fallibilism → Sophic autonomy.** From a pool of the best available explanations and practical solutions (wisdom), leaving each person free to use, adapt, or decline them as they discover and revise what they find worth pursuing.
 
 ## Ontology (monadology)
 
@@ -51,6 +55,10 @@ Sophic fallibilism extends fallibilism to errors concerning our lives and our in
 ## Logic (logo-isagoge)
 
 **Primitive:** Reification and formalization (caveman semi-formality)  
-**Fundamental concepts:** Verification to syntax · Non-arbitrary semi-formal language (for memetic progress and alignment -reification of ambiguity-)
+**Fundamental concepts:** Verification to syntax · Non-arbitrary semi-formal language
+
+**Verification to syntax:** reification of objective problems/solutions into primitives, concepts and explanations & reification of ambiguity (and others -simplicity, complexity, objectivity, interjectivity, etc...-)
+
+**Non-arbitrary semi-formal language:** for memetic progress & alignment; formalization of reification of ambiguity
 
 [Branch index: branches/logic.md](branches/logic.md)

@@ -2,7 +2,11 @@
 
 <a id="logic"></a>
 **Primitive:** Reification and formalization (caveman semi-formality)  
-**Fundamental concepts:** Verification to syntax · Non-arbitrary semi-formal language (for memetic progress and alignment -reification of ambiguity-)
+**Fundamental concepts:** Verification to syntax · Non-arbitrary semi-formal language
+
+**Verification to syntax:** reification of objective problems/solutions into primitives, concepts and explanations & reification of ambiguity (and others -simplicity, complexity, objectivity, interjectivity, etc...-)
+
+**Non-arbitrary semi-formal language:** for memetic progress & alignment; formalization of reification of ambiguity
 
 ## Theories
 
