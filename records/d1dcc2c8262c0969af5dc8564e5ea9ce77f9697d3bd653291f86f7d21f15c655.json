@@ -1,0 +1,35 @@
+{
+  "source": "d1dcc2c8262c0969af5dc8564e5ea9ce77f9697d3bd653291f86f7d21f15c655",
+  "passages": [
+    {
+      "start": 1,
+      "end": 5,
+      "state": "working",
+      "target": "notes/synoptic-reification.md"
+    },
+    {
+      "start": 7,
+      "end": 7,
+      "state": "omit",
+      "reason": "Decorative separator line only; no substantive content."
+    },
+    {
+      "start": 9,
+      "end": 23,
+      "state": "working",
+      "target": "notes/synoptic-reification.md"
+    },
+    {
+      "start": 25,
+      "end": 25,
+      "state": "omit",
+      "reason": "Decorative separator line only; no substantive content."
+    },
+    {
+      "start": 27,
+      "end": 40,
+      "state": "working",
+      "target": "notes/synoptic-reification.md"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "source": "4acdc48cd7df86bd137420628b37ba6d1a2a38b9079af2d52c13e7d117ea9436",
+  "passages": [
+    {
+      "start": 1,
+      "end": 4,
+      "state": "working",
+      "target": "notes/logic-primitives.md"
+    },
+    {
+      "start": 6,
+      "end": 23,
+      "state": "omit",
+      "reason": "Decorative separator lines and blank spacing only; no substantive content."
+    },
+    {
+      "start": 24,
+      "end": 244,
+      "state": "working",
+      "target": "notes/synoptic-reification.md"
+    },
+    {
+      "start": 246,
+      "end": 264,
+      "state": "omit",
+      "reason": "Decorative separator lines and blank spacing only; no substantive content."
+    },
+    {
+      "start": 265,
+      "end": 289,
+      "state": "superseded",
+      "target": "archive/eu-reification-synoptic-v1.md"
+    }
+  ]
+}
