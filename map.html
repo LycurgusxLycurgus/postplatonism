@@ -885,14 +885,15 @@
     if (state.branchCache.has(branch.id)) return state.branchCache.get(branch.id);
     const text = await loadText(branch.url);
     const root = parseTree(text);
+    const branchRoot = root.children.find((node) => node.level === 1) || root;
     const groups = sectionsOf(root);
     const loaded = {
       ...branch,
       root,
       groups,
-      primitive: metadata(root.lines, "Primitive") || branch.primitive,
-      concepts: metadata(root.lines, "Fundamental concepts") || branch.concepts,
-      intro: cleanLines(root.lines).filter((line) => {
+      primitive: metadata(branchRoot.lines, "Primitive") || branch.primitive,
+      concepts: metadata(branchRoot.lines, "Fundamental concepts") || branch.concepts,
+      intro: cleanLines(branchRoot.lines).filter((line) => {
         const trimmed = line.trim();
         return !/^\*\*(Primitive|Fundamental concepts):\*\*/i.test(trimmed);
       })
