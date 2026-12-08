@@ -3,9 +3,11 @@
 **Branch:** Logic (logo-isagoge)  
 **Status:** Working theory. Dedicated source imported; the author's applied eu-reification synopsis is included as an example. Not a finished theory document.
 
+Synoptic-reification is a theory under Logic (logo-isagoge), derived from the branch primitive **reification and formalization**. Its theory-level primitives—compression and reactivation—and its fundamental concept, the synopsis, are explained by the branch's main primitives and concepts rather than replacing them. The branch primitive and fundamental concepts remain unchanged.
+
 Synoptic-reification compresses and clarifies explanations by retaining their fundamental principles and the relations that explain how or why. Epistemology develops explanations through conjecture and refutation; synoptic-reification re-expresses those explanations at a chosen level of compression. The author also abbreviates it *syn-rei*.
 
-Its theory-level primitives are **compression** (making a representation smaller while preserving specified content) and **reactivation** (bringing associated knowledge back to mind through a cue). Its fundamental concept is the **synopsis**: a few words stating the fundamental principles and their relations, whose precise terms cue details the reader already knows.
+The theory defines **compression** as making a representation smaller while preserving specified content, and **reactivation** as bringing associated knowledge back to mind through a cue. Its fundamental concept is the **synopsis**: a few words stating the fundamental principles and their relations, whose precise terms cue details the reader already knows.
 
 The source defines three levels: **max** for readers who know the explanation, **medium** for readers with relevant background, and **low** for readers new to the explanation. The accompanying prompt adds the output requirements: medium calls for one big-picture txt/ASCII visual of the whole, and low calls for a few granular visuals.
 
@@ -55,11 +57,11 @@ The source defines three levels: **max** for readers who know the explanation, *
 > precise terms and relations serve as recall cues. Return only the
 > requested synopsis or synopses.
 
-## Applied example: eu-reification (v2, current)
+## Applied example: eu-reification (v2)
 
 <a id="applied-example-eu-reification"></a>
 
-The author applies synoptic-reification to [eu-reification](eu-reification.md). Version 2 is the current formulation: it gives max, medium, and low synopses and adds an architecture diagram plus granular visuals. Version 1 is retained in [the archive](../archive/eu-reification-synoptic-v1.md) as a superseded formulation.
+The author applies synoptic-reification to [eu-reification](eu-reification.md) in the v2 synopsis below. It gives max, medium, and low synopses and adds an architecture diagram plus granular visuals. The applied example attributes its causal shortcuts to *ephexis epsilon*, the Epistemology theory of narrative mechanics of explanations and interpretations; Aristotelian causes are one of its sub-systems ([branches/epistemology.md](../branches/epistemology.md#ephexis-epsilon)).
 
 [source 4acdc48cd7df86bd137420628b37ba6d1a2a38b9079af2d52c13e7d117ea9436 L24-L244]
 > synoptic reification of eu-reification (v2)
@@ -286,4 +288,4 @@ The author applies synoptic-reification to [eu-reification](eu-reification.md). 
 
 ## Relation to eu-reification
 
-[Eu-reification](eu-reification.md) names the simplification of primitives, concepts, and explanations into low-caloric-cost, frictionless stories that accelerate memetic assimilation. Synoptic-reification names the compression-and-reactivation operation with explicit levels and a synopsis concept. The applied example treats eu-reification as its object. The two remain distinct working theories; neither is marked finished.
+[Eu-reification](eu-reification.md) names the simplification of primitives, concepts, and explanations into low-caloric-cost, frictionless stories that accelerate memetic assimilation. Synoptic-reification names the compression-and-reactivation operation with explicit levels and a synopsis concept. They are distinct working theories: the applied example treats eu-reification as its object rather than merging the two. Neither is marked finished.

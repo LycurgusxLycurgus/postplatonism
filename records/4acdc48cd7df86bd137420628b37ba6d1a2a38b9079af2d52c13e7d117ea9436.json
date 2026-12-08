@@ -28,8 +28,8 @@
     {
       "start": 265,
       "end": 289,
-      "state": "superseded",
-      "target": "archive/eu-reification-synoptic-v1.md"
+      "state": "omit",
+      "reason": "Author decision: only the v2 synoptic reification is retained; v1 is not organized."
     }
   ]
 }

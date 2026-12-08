@@ -8,36 +8,36 @@
 
 ### Epsilon (formerly Catallaxy)
 <a id="epsilon"></a>
-Working theory. Epsilon is the subsystem formerly called Catallaxy. The old name remains searchable as an alias. Epsilon contains Ephexis for epistemological mechanics and Metamorphosis for pragmatic game systems.
+Working note. Epsilon is the earlier umbrella name, formerly Catallaxy; the old names remain searchable as aliases. The author clarifies that the two current Epistemology theories are Ephexis epsilon (narrative mechanics of explanations and interpretations) and Metamorphosis epsilon (game systems).
 
-**Status:** Subsystem structure recorded; four finished documents reported by the author, pending import.
+**Status:** Umbrella entry; the two theory entries below carry the current structure. Four finished documents were reported earlier, pending import; their exact titles and placement are not yet recorded.
 
-#### Ephexis
+#### Ephexis epsilon
+<a id="ephexis-epsilon"></a>
 <a id="ephexis"></a>
-Ephexis is the part of Epsilon concerned with epistemological mechanics.
+Working theory. Ephexis epsilon is the Epistemology theory of narrative mechanics of explanations and interpretations.
 
-**Status:** Working subsystem; document status pending import.
+**Status:** Working theory; document status pending import.
 
-**Primitives theories.** The author reports primitives theories under Ephexis. Their names are pending import.
+**Sub-systems and shortcut concepts.** Aristotelian causes are a sub-system of Ephexis epsilon. Along with them, concepts such as fundamental/emerge and local/universal are shortcuts for conjecturing new theories or practical systems.
 
-**Explanatory mechanics theories.** The author reports explanatory mechanics theories under Ephexis. Their names are pending import.
+**Related:** The Logic applied example [synoptic reification of eu-reification](../notes/synoptic-reification.md#applied-example-eu-reification) cites Aristotelian causes from Ephexis epsilon as explanatory shortcuts.
 
-The four finished documents reported by the author are not yet imported. The names of those documents and their division between the two groups above are unspecified.
-
-#### Metamorphosis
+#### Metamorphosis epsilon
 <a id="metamorphosis"></a>
-Metamorphosis is the part of Epsilon concerned with pragmatic game systems.
+<a id="metamorphosis-epsilon"></a>
+Working theory. Metamorphosis epsilon is the Epistemology theory of game systems.
 
-**Status:** Working subsystem; game references routed below.
+**Status:** Working theory; game references routed below.
 
-**Game systems and outputs.** Game references are routed here, to game systems and outputs under Metamorphosis. Their exact relationships to one another and to the rest of Epsilon remain uncertain.
+**Game systems and outputs.** Game references are routed here. Their exact relationships to one another and to Ephexis epsilon remain uncertain.
 
 - Archeology games [?]
 - Agora games [?]
 
 ## Game-systems
 
-### Metamorphosis
+### Metamorphosis epsilon
 <a id="metamorphosis-from-games"></a>
 <!-- route: /epistemology/theories/epsilon/metamorphosis -->
-Pragmatic game systems under Epsilon. Open the canonical entry under Theories.
+Game systems under the Epistemology theory Metamorphosis epsilon. Open the canonical entry under Theories.

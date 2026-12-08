@@ -26,17 +26,17 @@ Working theory. Eu-reification names the simplification (synopsizing) of primiti
 
 Read source: [notes/eu-reification.md](../notes/eu-reification.md)
 
-**Later synopsis:** A later source applies [synoptic-reification](#synoptic-reification) to eu-reification at max, medium, and low levels. Version 2 is the current formulation and adds an architecture diagram plus granular visuals; [version 1](../archive/eu-reification-synoptic-v1.md) is archived as superseded. See [the applied example](../notes/synoptic-reification.md#applied-example-eu-reification).
+**Later synopsis:** A later source applies [synoptic-reification](#synoptic-reification) to eu-reification at max, medium, and low levels. The v2 application is the retained formulation and adds an architecture diagram plus granular visuals. See [the applied example](../notes/synoptic-reification.md#applied-example-eu-reification).
 
 ### synoptic-reification
 <a id="synoptic-reification"></a>
-Working theory. Synoptic-reification compresses and clarifies explanations by retaining their fundamental principles and the relations that explain how or why. Its theory-level primitives are compression and reactivation; its fundamental concept is the synopsis, whose precise terms cue details the reader already knows. It has three levels—max, medium, and low—and the author abbreviates it *syn-rei*.
+Working theory. Synoptic-reification compresses and clarifies explanations by retaining their fundamental principles and the relations that explain how or why. It is derived from Logic's branch primitive, reification and formalization. Its theory-level primitives (compression and reactivation) and its fundamental concept (the synopsis, whose precise terms cue details the reader already knows) are explained by the branch's main primitives and concepts. It has three levels—max, medium, and low—and the author abbreviates it *syn-rei*.
 
 **Status:** Working theory; dedicated written source imported. Not a finished theory document.
 
 Read source: [notes/synoptic-reification.md](../notes/synoptic-reification.md)
 
-**Applied example:** The author applies it to [eu-reification](#eu-reification) at all three levels. Version 2 is the current formulation; [version 1](../archive/eu-reification-synoptic-v1.md) is retained as a superseded formulation.
+**Applied example:** The author applies it to [eu-reification](#eu-reification) at all three levels; the v2 application is the retained formulation.
 
 ## Game-systems
 

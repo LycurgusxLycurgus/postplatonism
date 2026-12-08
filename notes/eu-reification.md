@@ -5,7 +5,7 @@
 
 Eu-reification is the working name for simplifying (synopsizing) primitives, concepts, and explanations into caloric-low-cost, easy, frictionless stories so that an idea or meme can be assimilated faster. The author's existing note connects the storybrand one-liner — problem -> solution -> result/transformation — to communicating an idea.
 
-The parenthetical “synoptic game-system/outputs” in the source heading is an older routing label. It does not establish a separate finished theory. [Synoptic-reification](../branches/logic.md#synoptic-reification) now has a dedicated source and is a distinct working theory; the author applies it to eu-reification in [notes/synoptic-reification.md](synoptic-reification.md#applied-example-eu-reification). Version 2 of that application is current; [version 1](../archive/eu-reification-synoptic-v1.md) is retained as a superseded formulation.
+The parenthetical “synoptic game-system/outputs” in the source heading is an older routing label. It does not establish a separate finished theory. [Synoptic-reification](../branches/logic.md#synoptic-reification) now has a dedicated source and is a distinct working theory; the author applies it to eu-reification in [notes/synoptic-reification.md](synoptic-reification.md#applied-example-eu-reification). The v2 application is the retained formulation.
 
 ## Definition, storybrand, and Aristotle causes
 
