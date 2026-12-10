@@ -237,6 +237,9 @@ def test_open_repo():
     unplaced = (ROOT / "notes" / "unplaced.md").read_text(encoding="utf-8")
     assert "**Corregibilism**" in readme
     assert "**Fallibilism** (epistemic & sophic)" in readme
+    for connector in ("*explains*", "*grounds*", "*yields*"):
+        assert connector in readme, connector
+    assert "→" not in readme
     assert "Access limitation & Resource limitation" in readme
     assert "| Logic (logo-isagoge) | Reification and formalization" in readme
     assert "[Theories, subsystems, and source notes](INDEX.md)" in readme
@@ -258,17 +261,21 @@ def test_open_repo():
     assert "## Unplaced" not in index
     for required in [
         "eu-reification", "synoptic-reification", "Primitive vocabulary",
-        "Working theory", "notes/eu-reification.md", "notes/logic-primitives.md",
+        "**Status:** Working", "notes/eu-reification.md", "notes/logic-primitives.md",
     ]:
         assert required in logic, required
     for required in [
-        "Epsilon (formerly Catallaxy)", "Ephexis", "Metamorphosis",
+        "### Epsilon", "**Also called:** Catallaxy", "Ephexis", "Metamorphosis",
         "Archeology games [?]", "Agora games [?]",
         "Ephexis epsilon", "Metamorphosis epsilon",
     ]:
         assert required in epistemology, required
-    assert "four finished documents" in epistemology.lower()
-    assert "pending import" in epistemology.lower()
+    for branch_name in ("ontology", "epistemology", "axiology", "logic"):
+        text = (ROOT / "branches" / f"{branch_name}.md").read_text(encoding="utf-8")
+        for row in text.splitlines():
+            if row.startswith("**Status:**"):
+                assert row.split("**Status:**", 1)[1].strip() in (
+                    "Working", "Draft", "Finished", "Superseded"), row
     assert "intake utility" in unplaced
     assert "Epsilon" not in index
     assert (ROOT / "map.html").is_file()
@@ -766,7 +773,7 @@ def test_branch_index_publishing():
 <a id="temporary-branch-entry"></a>
 Working note added by intake. This wording must appear in the map without editing HTML.
 
-**Status:** Working note; not a finished theory document.
+**Status:** Working
 
 {marker(key, 1, 1)}
 {quote(data, 1, 1)}
@@ -790,6 +797,20 @@ Working note added by intake. This wording must appear in the map without editin
         PASSED.append("branch index publishes as Markdown and remains the map's only entry source")
 
 
+def test_status_vocabulary():
+    with environment() as env:
+        clone = env.clone()
+        branch_path = clone / "branches" / "logic.md"
+        branch = branch_path.read_text(encoding="utf-8")
+        branch_path.write_text(
+            branch.replace("**Status:** Working", "**Status:** Working theory; imported and quoted.", 1),
+            encoding="utf-8", newline="\n")
+        result = run([PY, clone / "check.py", "repo", "--repo", clone], cwd=clone, check=False)
+        assert result.returncode != 0, result.stdout
+        assert "status must be one of" in (result.stderr + result.stdout)
+        PASSED.append("branch status uses one of Working, Draft, Finished, Superseded")
+
+
 def main():
     tests = [
         test_open_repo,
@@ -805,6 +826,7 @@ def main():
         test_issue_2_explicit_batch_paths,
         test_issue_3_actual_original_reimport,
         test_branch_index_publishing,
+        test_status_vocabulary,
     ]
     for test in tests:
         print(f"RUN {test.__name__}")

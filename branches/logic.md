@@ -1,8 +1,10 @@
 # Logic (logo-isagoge)
 
 <a id="logic"></a>
-**Primitive:** Reification and formalization (caveman semi-formality)  
+**Primitive:** Reification and formalization  
 **Fundamental concepts:** Verification to syntax · Non-arbitrary semi-formal language
+
+**Reification and formalization:** caveman semi-formality.
 
 **Verification to syntax:** reification of objective problems/solutions into primitives, concepts and explanations & reification of ambiguity (and others -simplicity, complexity, objectivity, interjectivity, etc...-)
 
@@ -12,38 +14,38 @@
 
 ### Primitive vocabulary
 <a id="primitive-vocabulary"></a>
-Working note. The imported sources define a primitive as a conceptual basis: the conceptual vocabulary different theories use to create concepts and explanations.
+A primitive is a conceptual basis: the vocabulary different theories use to build concepts and explanations, their fundamental legos.
 
-**Status:** Working note; not a finished theory document.
+**Status:** Working
 
 Read source: [notes/logic-primitives.md](../notes/logic-primitives.md)
 
 ### eu-reification
 <a id="eu-reification"></a>
-Working theory. Eu-reification names the simplification (synopsizing) of primitives, concepts, and explanations into caloric-low-cost, easy, frictionless stories so that an idea or meme can be assimilated faster. The author's existing note connects a storybrand one-liner — problem -> solution -> result/transformation — to communicating an idea.
+Eu-reification turns primitives, concepts and explanations into stories that cost little to understand, so an idea spreads faster. It starts from a StoryBrand one-liner (problem → solution → result/transformation) and compresses it into a tagline that fits on a napkin.
 
-**Status:** Working theory; first existing source imported and quoted. Not a finished theory document.
+**Status:** Working
 
 Read source: [notes/eu-reification.md](../notes/eu-reification.md)
 
-**Later synopsis:** A later source applies [synoptic-reification](#synoptic-reification) to eu-reification at max, medium, and low levels. The v2 application is the retained formulation and adds an architecture diagram plus granular visuals. See [the applied example](../notes/synoptic-reification.md#applied-example-eu-reification).
+**Related:** [synoptic-reification](#synoptic-reification) applied to eu-reification at max, medium and low compression, in [the v2 example](../notes/synoptic-reification.md#applied-example-eu-reification).
 
 ### synoptic-reification
 <a id="synoptic-reification"></a>
-Working theory. Synoptic-reification compresses and clarifies explanations by retaining their fundamental principles and the relations that explain how or why. It is derived from Logic's branch primitive, reification and formalization. Its theory-level primitives (compression and reactivation) and its fundamental concept (the synopsis, whose precise terms cue details the reader already knows) are explained by the branch's main primitives and concepts. It has three levels—max, medium, and low—and the author abbreviates it *syn-rei*.
+Synoptic-reification compresses an explanation while keeping its fundamental principles and the relations that explain how or why. Its primitives are compression and reactivation; its fundamental concept is the synopsis, whose precise terms cue details the reader already knows. It has three levels (max, medium, low), chosen by what the reader already knows. Abbreviated *syn-rei*.
 
-**Status:** Working theory; dedicated written source imported. Not a finished theory document.
+**Status:** Working
 
 Read source: [notes/synoptic-reification.md](../notes/synoptic-reification.md)
 
-**Applied example:** The author applies it to [eu-reification](#eu-reification) at all three levels; the v2 application is the retained formulation.
+**Related:** applied to [eu-reification](#eu-reification) at all three levels.
 
 ## Game-systems
 
 ### Synoptic-reification prompt
 <a id="synoptic-reification-prompt"></a>
-A reusable protocol for applying [synoptic-reification](#synoptic-reification) to a source at max, medium, and low levels. It asks the user to choose levels when no guidance is given and specifies the output requirements for each level.
+A reusable prompt that applies [synoptic-reification](#synoptic-reification) to any source at max, medium or low compression.
 
-**Status:** Working protocol; imported from the dedicated synoptic-reification source.
+**Status:** Working
 
 Read source: [notes/synoptic-reification.md](../notes/synoptic-reification.md#compression-prompt)
