@@ -8,7 +8,7 @@ Use the mechanical workflow:
 1. Start the batch with
    python inbox.py begin --repo . --inbox ../postplatonism-inbox --branch main
    Use the batch id printed by begin. Do not run this while the implementation/build thread is editing the same checkout.
-2. Read the snapshotted source(s) and write the organized Markdown and records/<hash>.json receipts. Use one receipt per distinct source, inclusive one-based line ranges, and one primary disposition per passage. Quote exactly, with the marker immediately followed by the source blockquote.
+2. Read the snapshotted source(s) and write the organized Markdown and records/<hash>.json receipts. Use one receipt per distinct source, inclusive one-based line ranges, and one primary disposition per passage. Quote exactly: write the invisible marker `<!-- source <hash> L<a>-L<b> -->`, then immediately a fenced block that opens with ```text, holds the original lines unchanged (no `> ` prefix, tabs kept), and closes with the same fence. If the passage itself contains backticks, use a fence one backtick longer than the longest run inside it.
 3. Check and publish with
    python inbox.py publish --repo . --inbox ../postplatonism-inbox --batch <batch-id> --message "notes: <short description>" --paths <path> --paths <path>
    Repeat --paths for every organized file in this batch, including changed branch files and new receipts. Unrelated changed or staged files must not be listed and must remain untouched. Alternatively, stage exactly those paths yourself and omit --paths.

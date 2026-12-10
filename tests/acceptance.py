@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -158,11 +159,14 @@ def source_lines(data: bytes):
 
 
 def marker(key, a, b):
-    return f"[source {key} L{a}-L{b}]"
+    return f"<!-- source {key} L{a}-L{b} -->"
 
 
 def quote(data: bytes, a, b):
-    return "\n".join("> " + row for row in source_lines(data)[a - 1:b])
+    lines = source_lines(data)[a - 1:b]
+    longest = max((len(run) for line in lines for run in re.findall(r"`+", line)), default=0)
+    fence = "`" * max(3, longest + 1)
+    return "\n".join([fence + "text", *lines, fence])
 
 
 SEED_KEY = "7da8437130fd14adad7a5ab736336e63ff156250b1babffc6d797cc4d7e26ae3"
@@ -171,9 +175,8 @@ SEED_KEY = "7da8437130fd14adad7a5ab736336e63ff156250b1babffc6d797cc4d7e26ae3"
 def quoted_lines(path, key, a, b):
     rows = path.read_text(encoding="utf-8").splitlines()
     marker_line = marker(key, a, b)
-    start = rows.index(marker_line) + 1
-    return [row[2:] if row.startswith("> ") else row[1:] if row == ">" else row
-            for row in rows[start:start + (b - a + 1)]]
+    start = rows.index(marker_line) + 2  # skip the opening fence
+    return rows[start:start + (b - a + 1)]
 
 
 def seed_original(clone):
@@ -797,6 +800,30 @@ Working note added by intake. This wording must appear in the map without editin
         PASSED.append("branch index publishes as Markdown and remains the map's only entry source")
 
 
+def test_quotes_are_verbatim_fenced_text():
+    with environment() as env:
+        clone = env.clone()
+        text = "# Heading-like line\n\t- tab-indented item \\n\n> looks like a quote\n```js\nnot code\n"
+        key, data = valid_batch(env, clone, source_name="markdownish.txt", text=text)
+        block = quote(data, 1, 5)
+        assert block.startswith("````text\n") and block.endswith("\n````"), block
+        note = f"# Fenced\n\n{marker(key, 1, 5)}\n{block}\n"
+        write_note(clone, "notes/fenced.md", note)
+        write_receipt(clone, key, [
+            {"start": 1, "end": 5, "state": "working", "target": "notes/fenced.md"},
+        ])
+        good = check_batch(clone, env)
+        assert good.returncode == 0, good.stderr + good.stdout
+
+        rows = source_lines(data)
+        old_style = f"# Fenced\n\n{marker(key, 1, 5)}\n" + "\n".join("> " + r for r in rows) + "\n"
+        write_note(clone, "notes/fenced.md", old_style)
+        bad = check_batch(clone, env)
+        assert bad.returncode != 0
+        assert "fenced text quote" in (bad.stderr + bad.stdout)
+        PASSED.append("source passages stay verbatim in fenced text, whatever Markdown they resemble")
+
+
 def test_status_vocabulary():
     with environment() as env:
         clone = env.clone()
@@ -827,6 +854,7 @@ def main():
         test_issue_3_actual_original_reimport,
         test_branch_index_publishing,
         test_status_vocabulary,
+        test_quotes_are_verbatim_fenced_text,
     ]
     for test in tests:
         print(f"RUN {test.__name__}")

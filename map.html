@@ -293,6 +293,36 @@
   .yields-row .from { color: var(--stone); }
   .yields-row .to { color: var(--bone); }
 
+  .open-general {
+    margin-left: auto;
+    appearance: none;
+    border: 1px solid var(--rule);
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--stone);
+    font-size: var(--t-sm);
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: color 120ms var(--ease), background 120ms var(--ease), border-color 120ms var(--ease);
+  }
+  .open-general:hover { color: var(--bone); background: var(--raised); border-color: var(--rule-strong); }
+
+  .source-quote {
+    margin: 0;
+    padding: 12px 14px;
+    border-left: 2px solid var(--rule-strong);
+    background: var(--raised);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    color: var(--stone);
+    font-family: var(--sans);
+    font-size: var(--t-sm);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    tab-size: 3;
+    max-width: 72ch;
+    overflow: hidden;
+  }
+
   /* Choice grids: branches on Home, groups on a branch */
   .grid {
     display: grid;
@@ -758,9 +788,25 @@
   function contentBlocks(lines, baseUrl) {
     const blocks = [];
     let list = null;
+    let fence = null;
+    let pre = null;
     for (const raw of lines) {
+      if (fence) {
+        if (raw === fence) { fence = null; pre = null; continue; }
+        pre.textContent += (pre.textContent ? "\n" : "") + raw;
+        continue;
+      }
+      const opening = raw.match(/^(`{3,}|~{3,})/);
+      if (opening) {
+        fence = opening[1];
+        pre = el("pre", "source-quote");
+        blocks.push(pre);
+        list = null;
+        continue;
+      }
       const line = raw.trim();
       if (!line) { list = null; continue; }
+      if (/^<!--.*-->$/.test(line)) continue;
       if (line.startsWith("- ")) {
         if (!list) {
           list = el("ul", "prose-list");
@@ -1099,17 +1145,18 @@
     foundation.appendChild(chain);
 
     const derived = fallibilisms.map(derivedValue).filter(Boolean);
-    if (derived.length) {
-      const row = el("div", "yields-row");
-      derived.forEach((value) => {
-        const item = el("span", "pair");
-        item.appendChild(el("span", "from", value.from));
-        item.appendChild(el("span", "connector", value.connector));
-        item.appendChild(el("span", "to", value.to));
-        row.appendChild(item);
-      });
-      foundation.appendChild(row);
-    }
+    const row = el("div", "yields-row");
+    derived.forEach((value) => {
+      const item = el("span", "pair");
+      item.appendChild(el("span", "from", value.from));
+      item.appendChild(el("span", "connector", value.connector));
+      item.appendChild(el("span", "to", value.to));
+      row.appendChild(item);
+    });
+    const openGeneral = routeButton("open-general", ["general"]);
+    openGeneral.textContent = "Open General";
+    row.appendChild(openGeneral);
+    foundation.appendChild(row);
     blocks.push(foundation);
 
     const grid = el("div", "grid");
@@ -1206,8 +1253,21 @@
     return list;
   }
 
+  function proseLines(lines) {
+    const out = [];
+    let fence = null;
+    for (const line of lines) {
+      if (fence) { if (line === fence) fence = null; continue; }
+      const opening = line.match(/^(`{3,}|~{3,})/);
+      if (opening) { fence = opening[1]; continue; }
+      if (/^\s*<!--.*-->\s*$/.test(line)) continue;
+      out.push(line);
+    }
+    return out;
+  }
+
   function descriptionOf(node) {
-    return (node.lines.find((line) => {
+    return (proseLines(node.lines).find((line) => {
       const trimmed = line.trim();
       return trimmed
         && !/^\*\*[^*]+:\*\*/.test(trimmed)
