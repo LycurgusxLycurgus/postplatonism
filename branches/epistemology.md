@@ -2,35 +2,39 @@
 
 <a id="epistemology"></a>
 **Primitive:** Conjecture and refutation  
-**Fundamental concepts:** Error correction · Hard to vary stories (hard-to-vary/non-arbitrary)
+**Fundamental concepts:** Error correction · Hard to vary stories
+
+**Hard to vary stories:** hard-to-vary, non-arbitrary explanations. Non-arbitrary means inductively corroborable (testable predictions, refutable explanations), deductively valid, and abductively relevant (coherence between the explanations and the objective causes).
 
 ## Theories
 
-### Epsilon (formerly Catallaxy)
+### Epsilon
 <a id="epsilon"></a>
-Working note. Epsilon is the earlier umbrella name, formerly Catallaxy; the old names remain searchable as aliases. The author clarifies that the two current Epistemology theories are Ephexis epsilon (narrative mechanics of explanations and interpretations) and Metamorphosis epsilon (game systems).
+Epsilon groups the two theories of Epistemology: Ephexis epsilon, the narrative mechanics of explanations and interpretations, and Metamorphosis epsilon, the game systems.
 
-**Status:** Umbrella entry; the two theory entries below carry the current structure. Four finished documents were reported earlier, pending import; their exact titles and placement are not yet recorded.
+**Also called:** Catallaxy
+
+**Status:** Working
 
 #### Ephexis epsilon
 <a id="ephexis-epsilon"></a>
 <a id="ephexis"></a>
-Working theory. Ephexis epsilon is the Epistemology theory of narrative mechanics of explanations and interpretations.
+Narrative mechanics of explanations and interpretations.
 
-**Status:** Working theory; document status pending import.
+**Status:** Working
 
-**Sub-systems and shortcut concepts.** Aristotelian causes are a sub-system of Ephexis epsilon. Along with them, concepts such as fundamental/emerge and local/universal are shortcuts for conjecturing new theories or practical systems.
+**Shortcuts:** Aristotelian causes are a sub-system of Ephexis epsilon. Together with fundamental/emergent and local/universal, they are shortcuts for conjecturing new theories or practical systems.
 
-**Related:** The Logic applied example [synoptic reification of eu-reification](../notes/synoptic-reification.md#applied-example-eu-reification) cites Aristotelian causes from Ephexis epsilon as explanatory shortcuts.
+**Related:** [Synoptic reification of eu-reification](../notes/synoptic-reification.md#applied-example-eu-reification) uses Aristotelian causes from Ephexis epsilon as explanatory shortcuts.
 
 #### Metamorphosis epsilon
 <a id="metamorphosis"></a>
 <a id="metamorphosis-epsilon"></a>
-Working theory. Metamorphosis epsilon is the Epistemology theory of game systems.
+Game systems: formal structures that turn knowledge into transformations in the world, replayable until they give you an edge in what you want an edge in.
 
-**Status:** Working theory; game references routed below.
+**Status:** Working
 
-**Game systems and outputs.** Game references are routed here. Their exact relationships to one another and to Ephexis epsilon remain uncertain.
+**Game systems.** [?] marks a placement the author has not settled.
 
 - Archeology games [?]
 - Agora games [?]
@@ -40,4 +44,4 @@ Working theory. Metamorphosis epsilon is the Epistemology theory of game systems
 ### Metamorphosis epsilon
 <a id="metamorphosis-from-games"></a>
 <!-- route: /epistemology/theories/epsilon/metamorphosis -->
-Game systems under the Epistemology theory Metamorphosis epsilon. Open the canonical entry under Theories.
+Game systems belong to the theory Metamorphosis epsilon, listed under Theories.

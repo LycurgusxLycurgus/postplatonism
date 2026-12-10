@@ -353,6 +353,27 @@ EXPECTED_INDEX_SECTIONS = (
     ("Logic (logo-isagoge)", "branches/logic.md"),
 )
 BRANCH_GROUPS = ("Theories", "Game-systems")
+STATUS_LABELS = ("Working", "Draft", "Finished", "Superseded")
+STATUS_LINE = re.compile(r"^\*\*Status:\*\*\s*(.*?)\s*$")
+
+
+def check_status_labels(path):
+    """Branch index entries use one status word; provenance lives in receipts."""
+    fence = None
+    for number, row in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        match = FENCE.match(row)
+        if fence:
+            if match and match.group(1)[0] == fence[0] and len(match.group(1)) >= len(fence):
+                fence = None
+            continue
+        if match:
+            fence = match.group(1)
+            continue
+        status = STATUS_LINE.match(row)
+        if status:
+            require(status.group(1) in STATUS_LABELS,
+                    f"{path.name}:{number}: status must be one of "
+                    + ", ".join(STATUS_LABELS) + f"; found {status.group(1)!r}")
 
 
 def h2_sections(path):
@@ -417,6 +438,7 @@ def check_index_structure(root):
         _, groups = h2_sections(branch_path)
         require([name for name, _ in groups] == list(BRANCH_GROUPS),
                 f"{branch} must contain Theories and Game-systems, in that order")
+        check_status_labels(branch_path)
 
     require((root / "map.html").is_file(), "Missing map.html")
 
