@@ -1,7 +1,7 @@
 # Unplaced
 
-Material whose home is uncertain. This is an intake utility, not a sixth philosophical section.
+Material whose place in the architecture is not yet decided. An intake utility, kept outside the five sections of the index.
 
-No unplaced material has been received in this seed. New material whose home is uncertain will be linked here rather than forced into a theory.
+Nothing is unplaced yet.
 
-Entries added by intake should name the material, say why its home is uncertain, and link to the organized note or source.
+Each entry names the material, says why its place is undecided, and links to its note or source.

@@ -1,3 +1,3 @@
-# Finished theory documents
+# Theory documents
 
-Finished documents are placed here only when the author supplies them or explicitly accepts them. A working note does not belong here.
+Theory documents the author supplies or explicitly accepts. Working notes belong in `notes/`.
