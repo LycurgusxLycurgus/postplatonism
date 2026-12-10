@@ -760,7 +760,12 @@
       link.dataset.route = href.slice(2);
       return link;
     }
-    const resolved = new URL(href, baseUrl);
+    let resolved;
+    try {
+      resolved = new URL(href, baseUrl || SITE_ROOT);
+    } catch {
+      return document.createTextNode(label);
+    }
     const route = mapRouteFor(resolved);
     if (route && route.length > 1) {
       link.href = "#/" + routeKey(route);
@@ -1234,7 +1239,7 @@
     return blocks;
   }
 
-  function entryRows(nodes, baseRoute) {
+  function entryRows(nodes, baseRoute, baseUrl) {
     const list = el("div", "list");
     for (const entry of nodes) {
       const row = routeButton("row", [...baseRoute, entry.id]);
@@ -1244,7 +1249,7 @@
       const note = descriptionOf(entry);
       if (note) {
         const span = el("span", "row-note");
-        appendInline(span, note, null);
+        appendInline(span, note, baseUrl);
         span.querySelectorAll("a").forEach((a) => a.replaceWith(a.textContent));
         row.appendChild(span);
       }
@@ -1283,7 +1288,7 @@
         `${splitTitle(loaded.title).name} has no ${group.title.toLowerCase()} indexed yet. New entries arrive through the inbox.`));
       return blocks;
     }
-    blocks.push(entryRows(group.children, parts));
+    blocks.push(entryRows(group.children, parts, loaded.url));
     return blocks;
   }
 
@@ -1300,7 +1305,7 @@
     const children = entry.children.filter((child) => !child.route);
     if (children.length) {
       blocks.push(el("h2", "section-title", "Inside " + entry.title));
-      blocks.push(entryRows(children, parts));
+      blocks.push(entryRows(children, parts, loaded.url));
     }
     return blocks;
   }
