@@ -72,15 +72,13 @@ def verify_record(root, source_bytes, record_path):
         require(state in {"working", "adopted", "superseded", "unplaced"},
                 f"Unknown state: {state}")
         doc = repo_file(root, passage["target"]).read_text(encoding="utf-8")
-        marker = f"[source {key} L{a}-L{b}]"
+        marker = marker_line(key, a, b)
         rows = doc.splitlines()
         require(rows.count(marker) == 1, f"Missing or duplicate marker: {marker}")
         first = rows.index(marker) + 1
-        quote = ["> " + line for line in lines[a - 1:b]]
+        require(read_quote(rows, first) == lines[a - 1:b], f"Quote changed: {marker}")
+        quote = quote_rows(lines[a - 1:b])
         require(rows[first:first + len(quote)] == quote, f"Quote changed: {marker}")
-        require(first + len(quote) == len(rows)
-                or not rows[first + len(quote)].startswith(">"),
-                f"Extra quoted text: {marker}")
     needed = {i for i, line in enumerate(lines, 1) if line.strip()}
     require(needed <= covered, f"Missing source lines: {sorted(needed - covered)}")
 
@@ -90,7 +88,35 @@ def verify_record(root, source_bytes, record_path):
 
 STATES = {"working", "adopted", "superseded", "unplaced"}
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
-MARKER = re.compile(r"^\[source ([0-9a-f]{64}) L([0-9]+)-L([0-9]+)\]$")
+# A source passage is an invisible marker followed by a fenced text block that
+# holds the original lines exactly, so Markdown never reinterprets them.
+MARKER = re.compile(r"^<!-- source ([0-9a-f]{64}) L([0-9]+)-L([0-9]+) -->$")
+QUOTE_OPEN = re.compile(r"^(`{3,})text$")
+
+
+def marker_line(key, a, b):
+    return f"<!-- source {key} L{a}-L{b} -->"
+
+
+def quote_rows(lines):
+    """The exact rows that quote ``lines``: a fence longer than any backtick run inside."""
+    longest = max((len(run) for line in lines for run in re.findall(r"`+", line)), default=0)
+    fence = "`" * max(3, longest + 1)
+    return [fence + "text", *lines, fence]
+
+
+def read_quote(rows, first):
+    """Return the quoted lines of the fenced block opening at rows[first], or None."""
+    if first >= len(rows):
+        return None
+    opening = QUOTE_OPEN.fullmatch(rows[first])
+    if not opening:
+        return None
+    fence = opening.group(1)
+    for end in range(first + 1, len(rows)):
+        if rows[end] == fence:
+            return rows[first + 1:end]
+    return None
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 LINK = re.compile(
     r"!?\[[^\]]*\]\(\s*(<[^>]+>|[^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\s*\)"
@@ -217,19 +243,16 @@ def structural_record(root, record_path, marker_owner):
                 f"{where}: target must be a Markdown file under notes/, theories/, "
                 "archive/, or one of the four branch files")
         doc = repo_file(root, target).read_text(encoding="utf-8")
-        marker = f"[source {key} L{a}-L{b}]"
+        marker = marker_line(key, a, b)
         rows = doc.splitlines()
         require(rows.count(marker) == 1,
                 f"{where}: missing or duplicate marker {marker}")
-        first = rows.index(marker) + 1
         quote_length = b - a + 1
-        require(rows[first:first + quote_length]
-                and len(rows[first:first + quote_length]) == quote_length
-                and all(row.startswith("> ") for row in rows[first:first + quote_length]),
-                f"{where}: marker is not followed by a {quote_length}-line blockquote")
-        require(first + quote_length == len(rows)
-                or not rows[first + quote_length].startswith(">"),
-                f"{where}: extra quoted text {marker}")
+        quoted = read_quote(rows, rows.index(marker) + 1)
+        require(quoted is not None and len(quoted) == quote_length
+                and rows[rows.index(marker) + 1:rows.index(marker) + quote_length + 3]
+                == quote_rows(quoted),
+                f"{where}: marker is not followed by a {quote_length}-line fenced text quote")
         if marker in marker_owner:
             fail(f"Duplicate source marker across documents: {marker}")
         marker_owner[marker] = target
@@ -293,7 +316,7 @@ def anchor_ids(path):
 def markdown_links(path):
     """Yield (line number, target) for relative Markdown links.
 
-    Fenced blocks and blockquoted source data are skipped.  Links inside inline
+    Fenced blocks, including source passages, are skipped.  Links inside inline
     code spans are ignored as well.
     """
     rows = path.read_text(encoding="utf-8").splitlines()
@@ -306,10 +329,6 @@ def markdown_links(path):
             continue
         if match:
             fence = match.group(1)
-            continue
-        stripped = row.lstrip()
-        if stripped.startswith(">"):
-            # Exact source quotation: link-shaped text here is source data.
             continue
         row = re.sub(r"`[^`]*`", "", row)
         row = re.sub(r"<https?://[^>]+>", "", row)
@@ -560,9 +579,8 @@ def marker_blocks(path_or_text):
         match = MARKER.fullmatch(row)
         if not match:
             continue
-        end = index + 1
-        while end < len(rows) and rows[end].startswith("> "):
-            end += 1
+        quoted = read_quote(rows, index + 1)
+        end = index + 1 + (len(quoted) + 2 if quoted is not None else 0)
         blocks[row] = "\n".join(rows[index:end])
     return blocks
 
