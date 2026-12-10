@@ -1,11 +1,13 @@
 # Eu-reification
 
 **Branch:** Logic (logo-isagoge)  
-**Status:** Working theory. Seeded from the author's existing note; this is not a finished theory document.
+**Status:** Working
 
-Eu-reification is the working name for simplifying (synopsizing) primitives, concepts, and explanations into caloric-low-cost, easy, frictionless stories so that an idea or meme can be assimilated faster. The author's existing note connects the storybrand one-liner — problem -> solution -> result/transformation — to communicating an idea.
+Eu-reification simplifies (synopsizes) primitives, concepts, and explanations into caloric-low-cost, easy, frictionless stories, to accelerate the memetic assimilation of an idea or meme. Eu-reification works like a movie trailer that gives away the key spoilers: it tells the story and reveals enough of how the transformation happens for the spectator to conjecture the rest of the theory and its mechanisms.
 
-The parenthetical “synoptic game-system/outputs” in the source heading is an older routing label. It does not establish a separate finished theory. [Synoptic-reification](../branches/logic.md#synoptic-reification) now has a dedicated source and is a distinct working theory; the author applies it to eu-reification in [notes/synoptic-reification.md](synoptic-reification.md#applied-example-eu-reification). The v2 application is the retained formulation.
+Its method starts from the StoryBrand one-liner (problem → solution → result/transformation) and compresses it into a tagline that fits on a napkin. Aristotelian causes from Ephexis epsilon organize the key story points: the spoilers.
+
+**Related:** [Synoptic-reification](../branches/logic.md#synoptic-reification) is a distinct theory; its [v2 example](synoptic-reification.md#applied-example-eu-reification) applies it to eu-reification at max, medium and low compression.
 
 ## Definition, storybrand, and Aristotle causes
 
